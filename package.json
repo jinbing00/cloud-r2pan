@@ -4,7 +4,9 @@
   "private": true,
   "description": "cloud-r2pan - iOS 27 液态玻璃风格云盘分享系统 (Cloudflare Workers + R2 + D1)",
   "scripts": {
+    "predev": "node scripts/gen-version.mjs",
     "dev": "wrangler dev",
+    "predeploy": "node scripts/gen-version.mjs",
     "deploy": "wrangler deploy",
     "tail": "wrangler tail"
   },

@@ -4159,11 +4159,14 @@ function renderTabCfgSection(){
         <div style="font-size:12px;color:var(--text-3)">${esc(t('tabCfgNote'))}</div>
       </div>
       <div id="tabcfg-list" style="display:flex;flex-direction:column;gap:8px;padding:4px 0 8px">${renderTabCfgList()}</div>
-      <div class="row" style="justify-content:flex-end;gap:8px">
-        <button class="btn sm" id="tabcfg-export">⬇ ${esc(t('tabCfgExport'))}</button>
-        <button class="btn sm" id="tabcfg-import">⬆ ${esc(t('tabCfgImport'))}</button>
-        <button class="btn sm danger" id="tabcfg-reset">↩ ${esc(t('tabCfgReset'))}</button>
-        <input type="file" id="tabcfg-file" accept="application/json,.json" style="display:none">
+      <div class="row" style="justify-content:space-between;gap:8px">
+        <span style="font-size:12px;color:var(--text-3);font-family:ui-monospace,'SF Mono',monospace;user-select:text" title="build commit">commit：__COMMIT_HASH__</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn sm" id="tabcfg-export">⬇ ${esc(t('tabCfgExport'))}</button>
+          <button class="btn sm" id="tabcfg-import">⬆ ${esc(t('tabCfgImport'))}</button>
+          <button class="btn sm danger" id="tabcfg-reset">↩ ${esc(t('tabCfgReset'))}</button>
+          <input type="file" id="tabcfg-file" accept="application/json,.json" style="display:none">
+        </div>
       </div>
     </div>`;
 }

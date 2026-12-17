@@ -2,6 +2,10 @@ import adminHTML from "../public/admin.html";
 import shareHTML from "../public/share.html";
 import marketHTML from "../public/market.html";
 import { pickLang, type L10n } from "./i18n";
+import { COMMIT_HASH } from "./version";
+
+/** 构建时注入的 commit hash，替换 admin.html 中的占位符 */
+const ADMIN_HTML = adminHTML.replaceAll("__COMMIT_HASH__", COMMIT_HASH);
 
 /**
  * 统一安全响应头 —— 加在所有 HTML / JSON / 下载响应上。
@@ -61,7 +65,7 @@ export function serveAdminPage(): Response {
   const headers = new Headers({ "content-type": "text/html;charset=utf-8", "cache-control": "no-store" });
   // 管理页需要 'unsafe-eval'：echarts-gl 3D 地球仪内部用 new Function() 编译表达式
   addSecurityHeaders(headers, { allowEval: true });
-  return new Response(adminHTML, { headers });
+  return new Response(ADMIN_HTML, { headers });
 }
 
 /**
