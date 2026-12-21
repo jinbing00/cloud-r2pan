@@ -6,6 +6,7 @@ import { handleDownload, handleDirectDownload, handleShareInfo, handleVerify, ha
 import { serveAdminPage, serveSharePage, serveMarketPage, errorPage } from "./pages";
 // 全球分布地球仪的内置地球贴图（二进制模块，见 wrangler 的 Data 规则）
 import earthDayTexture from "./assets/earth-day.jpg";
+import faviconIco from "../public/favicon.ico";
 import {
   handleOAuthStart,
   handleOAuthCallback,
@@ -109,6 +110,16 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
     const s = await getSettings(env);
     const target = s.homeRedirectMarket ? "/market" : "/admin";
     return Response.redirect(new URL(target, url).toString(), 302);
+  }
+
+  // 站点 favicon（蓝底白云 ICO，含 16/24/32/48/64 多尺寸）
+  if (path === "/favicon.ico" && (req.method === "GET" || req.method === "HEAD")) {
+    return new Response(faviconIco, {
+      headers: {
+        "content-type": "image/x-icon",
+        "cache-control": "public, max-age=31536000, immutable",
+      },
+    });
   }
 
   // 全球分布地球仪的内置地球贴图 —— 同源提供，不依赖外部 CDN。
