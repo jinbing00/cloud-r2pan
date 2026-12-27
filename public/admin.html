@@ -4423,7 +4423,7 @@ async function loadSettings(){
           <span class="slider"></span>
         </label>
       </div>
-      <div class="tip" style="margin-top:8px">${esc(t('homeRedirectMarketHint'))}</div>
+      <div class="tip" style="margin-top:8px;padding:0 18px">${esc(t('homeRedirectMarketHint'))}</div>
     </div>
     <!-- 激活码浮动按钮组 -->
     <div class="glass group">
@@ -4522,7 +4522,7 @@ async function loadSettings(){
         <label class="switch"><input type="checkbox" id="oauth-enabled" ${s.oauth_enabled?'checked':''}><span class="track"><span class="thumb"></span></span></label>
       </div>
       <!-- Provider 卡片列表 -->
-      <div id="oauth-providers-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:6px">
+      <div id="oauth-providers-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:6px 18px 0">
         ${(s.oauth_providers && s.oauth_providers.length) ? s.oauth_providers.map(p => `
           <div class="oauth-provider-card" data-oauth-id="${esc(p.id)}" style="padding:14px;border-radius:14px;background:var(--sf-soft);border:1px solid ${p.enabled ? 'rgba(110,231,183,.45)' : 'var(--stroke)'}">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
@@ -4558,7 +4558,7 @@ async function loadSettings(){
           <option value="webdav" ${s.storage_provider==='webdav'?'selected':''}>${esc(t('storageBackendWebDAV'))}</option>
         </select>
       </div>
-      <div style="font-size:12px;line-height:1.7;margin-top:10px">
+      <div style="font-size:12px;line-height:1.7;margin-top:10px;padding:0 18px">
         ${(s.storage_provider||'r2')==='webdav'
           ? `<span style="${s.storage_webdav_url && s.storage_webdav_username && s.storage_webdav_password_configured ? 'color:#6ee7b7' : 'color:#fda293'}">`
             + (s.storage_webdav_url && s.storage_webdav_username && s.storage_webdav_password_configured
@@ -4590,7 +4590,7 @@ async function loadSettings(){
         ) : `<span class="tag" style="background:var(--sf-input);color:#a5b4fc"><i></i>—</span>`}
       </div>
       ${dbStatus ? `
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:8px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:8px 18px 0">
           <div style="padding:10px 14px;border-radius:12px;background:var(--sf-soft);border:1px solid var(--stroke)">
             <div style="font-size:11px;color:var(--text-3);margin-bottom:2px">${esc(t('dbTables'))}</div>
             <div style="font-size:14px;font-weight:600">${esc(t('dbTablesOk',{a:dbStatus.tables.existing.length,b:dbStatus.tables.expected.length}))}</div>
@@ -4612,7 +4612,7 @@ async function loadSettings(){
           </div>
         </div>
         ${Object.keys(dbStatus.tableCounts).length ? `
-          <details style="margin-top:10px">
+          <details style="margin-top:10px;padding:0 18px">
             <summary style="cursor:pointer;font-size:12px;color:var(--text-3);user-select:none">${esc(t('dbTableRows'))}</summary>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
               ${Object.entries(dbStatus.tableCounts).map(([t,c]) => `<span style="font-size:11.5px;padding:3px 9px;border-radius:8px;background:rgba(255,255,255,.07);font-family:ui-monospace,'SF Mono',monospace;color:var(--text-2)">${t}: ${c}</span>`).join('')}
