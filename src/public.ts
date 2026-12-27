@@ -303,7 +303,7 @@ export async function handleShareInfo(req: Request, env: Env, token: string): Pr
       const kind = previewKind(row.mime, row.name);
       const usage = globalPreviewUsage(settings);
       return {
-        enabled: kind !== "none" && status === "ok",
+        enabled: settings.previewEnabled && kind !== "none" && status === "ok",
         kind,
         limit: usage.limit,
         used: usage.used,
@@ -831,6 +831,7 @@ async function parseZipEntries(env: Env, key: string, size: number): Promise<{ e
  */
 export async function handlePreviewOpen(req: Request, env: Env, token: string): Promise<Response> {
   const settings = await getSettings(env);
+  if (!settings.previewEnabled) return json({ ok: false, error: "preview_disabled" }, { status: 403 });
   const ip = clientIp(req);
   const url = new URL(req.url);
   const codeParam = (url.searchParams.get("code") || req.headers.get("x-activation-code") || "").trim().toUpperCase() || null;
@@ -930,6 +931,7 @@ export async function handlePreviewRaw(
   // 月度流量限额：预览同样消耗带宽，超限时必须停止，否则持有有效令牌可持续刷流量
   {
     const settings = await getSettings(env);
+    if (!settings.previewEnabled) return json({ error: "preview_disabled" }, { status: 403 });
     const whitelisted = isAdminWhitelisted(clientIp(req), settings.adminIps);
     const usingCode = !!codeRow && checkCodeUsable(codeRow as any).ok;
     if (!whitelisted && !usingCode && settings.trafficLimitBytes > 0 && settings.trafficUsedBytes >= settings.trafficLimitBytes) {
@@ -984,6 +986,7 @@ export async function handlePreviewRaw(
 
 /** GET /s/:token/preview/zip —— 返回 ZIP 内部文件结构 */
 export async function handlePreviewZip(req: Request, env: Env, token: string): Promise<Response> {
+  if (!(await getSettings(env)).previewEnabled) return json({ ok: false, error: "preview_disabled" }, { status: 403 });
   const row = await getShare(env, token);
   if (!row) return json({ error: "not_found" }, { status: 404 });
   if (row.revoked) return json({ error: "gone" }, { status: 410 });

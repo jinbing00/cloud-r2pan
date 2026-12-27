@@ -677,6 +677,7 @@ const I18N = {
     downloadNameHint: '访客下载时看到的文件名，隐藏真实路径中的敏感信息。',
     maxDownloadsLabel: '下载次数上限（留空或 0 = 不限）', unlimitedPlaceholder: '不限',
     maxTip: '达到上限后链接自动失效。单 IP 重复下载限制由「设置」统一控制。',
+    previewEnabled: '开启在线预览', previewEnabledD: '关闭后分享页不再显示「在线预览」按钮，所有预览接口同步禁用。',
     previewLimit: '在线预览月度总额度', previewLimitD: '全站所有分享共用的月度预览总次数（默认 4），用完即停止预览、下个月自动重置。设为 0 表示不限制。本月已用 {used} 次。',
     showQr: '二维码', qrTitle: '扫码打开', qrHint: '用手机相机扫描二维码即可打开此链接', qrLoading: '生成中…', qrFail: '二维码生成失败',
     generate: '生成链接', shareCreated: '分享链接已创建 ✨', shareCreatedSub: '复制下面的链接发给需要的人',
@@ -1134,6 +1135,7 @@ const I18N = {
     downloadNameHint: 'The filename visitors see when they download. Useful for hiding sensitive info in original paths.',
     maxDownloadsLabel: 'Max downloads (empty or 0 = unlimited)', unlimitedPlaceholder: 'Unlimited',
     maxTip: 'The link expires when the cap is reached. Per-IP duplicate limits are controlled in Settings.',
+    previewEnabled: 'Enable online preview', previewEnabledD: 'When off, the "Preview" button is hidden on share pages and all preview endpoints are disabled.',
     previewLimit: 'Monthly preview quota', previewLimitD: 'Monthly total online previews shared by all shares (default 4). Preview stops once exhausted and auto-resets next month. Set 0 for unlimited. Used this month: {used}.',
     showQr: 'QR Code', qrTitle: 'Scan to open', qrHint: 'Scan the QR code with your phone camera to open this link', qrLoading: 'Generating…', qrFail: 'Failed to generate QR code',
     generate: 'Generate Link', shareCreated: 'Share link created ✨', shareCreatedSub: 'Copy the link below and share it',
@@ -4365,6 +4367,10 @@ async function loadSettings(){
     </div>
     <div class="glass group">
       <div class="row">
+        <div class="info"><div class="t">👁️ ${esc(t('previewEnabled'))}</div><div class="d">${esc(t('previewEnabledD'))}</div></div>
+        <label class="switch"><input type="checkbox" id="st-preview-enabled" ${s.preview_enabled !== 0?'checked':''}><span class="track"><span class="thumb"></span></span></label>
+      </div>
+      <div class="row">
         <div class="info"><div class="t">👁️ ${esc(t('previewLimit'))}</div><div class="d">${esc(t('previewLimitD', {used: s.preview_used ?? 0}))}</div></div>
         <input type="number" id="st-preview-limit" min="0" value="${s.preview_limit ?? 4}">
       </div>
@@ -4673,6 +4679,7 @@ async function loadSettings(){
     const body = {
       site_title: $('#st-title').value.trim(),
       traffic_limit_gb: Number($('#st-limit').value) || 0,
+      preview_enabled: $('#st-preview-enabled').checked,
       preview_limit: Number($('#st-preview-limit').value) || 0,
       max_downloads_per_ip: Number($('#st-perip').value) || 0,
       count_window_hours: Number($('#st-window').value) || 0,

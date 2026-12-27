@@ -43,6 +43,8 @@ export interface Settings {
   previewUsed: number;
   /** 在线预览统计月份 YYYY-MM（跨月自动清零） */
   previewMonth: string;
+  /** 是否开启全站在线预览功能（默认 true；关闭后分享页隐藏按钮且接口拒绝） */
+  previewEnabled: boolean;
   /** 重复下载统计窗口（小时），0 = 永久 */
   countWindowHours: number;
   /** 超限后是否自动封禁 */
@@ -269,6 +271,7 @@ export const DEFAULT_SETTINGS: Settings = {
   previewLimit: 4,
   previewUsed: 0,
   previewMonth: "",
+  previewEnabled: true,
   countWindowHours: 24,
   autoBan: true,
   banHours: 24,
@@ -396,6 +399,7 @@ export async function getSettings(env: Env): Promise<Settings> {
     previewLimit: toInt(map.get("preview_limit"), DEFAULT_SETTINGS.previewLimit),
     previewUsed,
     previewMonth,
+    previewEnabled: map.get("preview_enabled") !== "0",
     countWindowHours: toInt(map.get("count_window_hours"), DEFAULT_SETTINGS.countWindowHours),
     autoBan: (map.get("auto_ban") ?? "1") === "1",
     banHours: toInt(map.get("ban_hours"), DEFAULT_SETTINGS.banHours),

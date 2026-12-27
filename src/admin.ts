@@ -1541,6 +1541,7 @@ export async function handleAdminApi(
       max_downloads_per_ip: s.maxDownloadsPerIp,
       preview_limit: s.previewLimit,
       preview_used: s.previewUsed,
+      preview_enabled: s.previewEnabled,
       count_window_hours: s.countWindowHours,
       auto_ban: s.autoBan,
       ban_hours: s.banHours,
@@ -1615,6 +1616,7 @@ export async function handleAdminApi(
     if (perIp !== null) patch.max_downloads_per_ip = String(Math.floor(perIp));
     const previewLimit = num(body.preview_limit);
     if (previewLimit !== null) patch.preview_limit = String(Math.floor(previewLimit));
+    if (typeof body.preview_enabled === "boolean") patch.preview_enabled = body.preview_enabled ? "1" : "0";
     const window = num(body.count_window_hours);
     if (window !== null) patch.count_window_hours = String(Math.floor(window));
     const banHours = num(body.ban_hours);
