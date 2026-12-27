@@ -142,16 +142,17 @@ export function createR2Provider(r2: R2Bucket): StorageProvider {
       await mpu.abort();
     },
     async get(key, range) {
+      // R2Bucket.get 的 Range 必须放在 options.range 内，直接传顶层 offset/length 会被忽略并返回完整对象
       const r2Range = range
         ? range.length !== undefined
           ? { offset: range.offset, length: range.length }
           : { offset: range.offset }
         : undefined;
-      const obj = (await r2.get(key, r2Range as any)) as any;
+      const obj = (await r2.get(key, r2Range ? { range: r2Range } : undefined)) as any;
       if (!obj) return null;
       return {
         body: obj.body as ReadableStream<Uint8Array>,
-        size: obj.size,
+        size: range?.length ?? obj.size,
         contentType: obj.httpMetadata?.contentType ?? "application/octet-stream",
         etag: obj.httpEtag,
       };
