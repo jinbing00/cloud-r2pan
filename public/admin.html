@@ -4368,7 +4368,7 @@ async function loadSettings(){
     <div class="glass group">
       <div class="row">
         <div class="info"><div class="t">👁️ ${esc(t('previewEnabled'))}</div><div class="d">${esc(t('previewEnabledD'))}</div></div>
-        <label class="switch"><input type="checkbox" id="st-preview-enabled" ${s.preview_enabled !== 0?'checked':''}><span class="track"><span class="thumb"></span></span></label>
+        <label class="switch"><input type="checkbox" id="st-preview-enabled" ${s.preview_enabled === false || s.preview_enabled === 0 || s.preview_enabled === '0' ? '' : 'checked'}><span class="track"><span class="thumb"></span></span></label>
       </div>
       <div class="row">
         <div class="info"><div class="t">👁️ ${esc(t('previewLimit'))}</div><div class="d">${esc(t('previewLimitD', {used: s.preview_used ?? 0}))}</div></div>
