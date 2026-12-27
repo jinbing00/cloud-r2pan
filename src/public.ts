@@ -6,7 +6,7 @@ import { findCodeByString, checkCodeUsable, activateCodeIfNeeded, deductQuota, f
 import { errorPage, json } from "./pages";
 import { hmacHex, sha256Hex, randomHex, safeEqual, decryptSecret } from "./crypto";
 import { verifyOAuthSession } from "./oauth";
-import { createStorageProvider, type StorageProvider } from "./storage";
+import { createStorageProvider, sliceResponseBody, type StorageProvider } from "./storage";
 
 /** 懒加载 StorageProvider —— 和 admin.ts 类似 */
 let _storagePromise: Promise<StorageProvider> | null = null;
@@ -104,15 +104,19 @@ export async function verifyTurnstileToken(
   }
 }
 
-/** 解析 Range 头 → {offset, length}，无效返回 null */
-function parseRange(header: string | null, size: number): { offset: number; length: number } | null {
+/** 预览单次 Range 上限 2MB：浏览器按块流式拉取音频/视频，避免一次缓冲整个大文件 */
+const PREVIEW_RANGE_CHUNK = 2 * 1024 * 1024;
+
+/** 解析 Range 头 → {offset, length}，无效返回 null；maxChunk 限制单次返回长度 */
+function parseRange(header: string | null, size: number, maxChunk?: number): { offset: number; length: number } | null {
   if (!header) return null;
   const m = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
   if (!m || (m[1] === "" && m[2] === "")) return null;
   let offset: number, length: number;
   if (m[1] === "") {
-    // 后缀范围: bytes=-N
-    const n = Math.min(Number(m[2]), size);
+    // 后缀范围: bytes=-N —— 必须先按 maxChunk 收窄再算 offset，否则会偏离文件尾部
+    // （MP4 的 moov atom 常在末尾，偏移错位会导致视频无法解析元数据）
+    const n = Math.min(Number(m[2]), size, maxChunk ?? Infinity);
     offset = size - n;
     length = n;
   } else {
@@ -121,6 +125,7 @@ function parseRange(header: string | null, size: number): { offset: number; leng
     length = end - offset + 1;
   }
   if (offset >= size || length <= 0) return null;
+  if (maxChunk && length > maxChunk) length = maxChunk;
   return { offset, length };
 }
 
@@ -697,7 +702,8 @@ async function streamFile(
     })()
   );
 
-  return new Response(obj.body, { status: range ? 206 : 200, headers });
+  // 最终防线：实际 body 严格不超过 servedLen，避免 Content-Length 与 Content-Range 矛盾
+  return new Response(range ? sliceResponseBody(obj.body, 0, servedLen) : obj.body, { status: range ? 206 : 200, headers });
 }
 
 /* ════════════════════════════════════════════════════════════════════
@@ -931,7 +937,13 @@ export async function handlePreviewRaw(
     }
   }
 
-  const range = parseRange(req.headers.get("range"), row.size);
+  // 大音频/视频即使浏览器未带 Range，也只返回首块 206，强制分段流式拉取
+  // 图片必须完整返回，不加 2MB 上限（否则带 Range 的大图会显示不全）
+  const mediaKind = previewKind(row.mime, row.name);
+  let range = parseRange(req.headers.get("range"), row.size, mediaKind === "image" ? undefined : PREVIEW_RANGE_CHUNK);
+  if (!range && (mediaKind === "audio" || mediaKind === "video") && row.size > PREVIEW_RANGE_CHUNK) {
+    range = { offset: 0, length: PREVIEW_RANGE_CHUNK };
+  }
   let obj;
   try {
     const st = await storage(env);
@@ -950,7 +962,7 @@ export async function handlePreviewRaw(
   headers.set("accept-ranges", "bytes");
   headers.set("cache-control", "private, max-age=60");
   const { addSecurityHeaders } = await import("./pages");
-  addSecurityHeaders(headers, { isDownload: true });
+  addSecurityHeaders(headers, { allowFrame: true });
   const servedLen = range ? range.length : obj.size;
   headers.set("content-length", String(servedLen));
   if (range) headers.set("content-range", `bytes ${range.offset}-${range.offset + servedLen - 1}/${row.size}`);
@@ -966,7 +978,8 @@ export async function handlePreviewRaw(
     })()
   );
 
-  return new Response(obj.body, { status: range ? 206 : 200, headers });
+  // 最终防线：实际 body 严格不超过 servedLen，避免 Content-Length 与 Content-Range 矛盾
+  return new Response(range ? sliceResponseBody(obj.body, 0, servedLen) : obj.body, { status: range ? 206 : 200, headers });
 }
 
 /** GET /s/:token/preview/zip —— 返回 ZIP 内部文件结构 */

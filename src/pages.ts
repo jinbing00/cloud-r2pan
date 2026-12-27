@@ -23,7 +23,10 @@ const ADMIN_HTML = adminHTML.replaceAll("__COMMIT_HASH__", COMMIT_HASH);
  *   CSP 里没有 'unsafe-eval' 时会被浏览器拦截并抛出 "Invalid expression."，导致地球仪不渲染。
  *   —— 因此只有 /admin 页面放开 'unsafe-eval'，公开页面（share / market / error）保持严格。
  */
-export function addSecurityHeaders(headers: Headers, opts: { isDownload?: boolean; allowEval?: boolean } = {}): void {
+export function addSecurityHeaders(
+  headers: Headers,
+  opts: { isDownload?: boolean; allowEval?: boolean; allowFrame?: boolean } = {}
+): void {
   // CSP —— Turnstile 需要 challenges.cloudflare.com 的 script/frame/connect
   // 'unsafe-inline' 是必要的：三个 HTML 页面都是单文件 inline JS SPA
   // 'unsafe-eval'：仅管理页（echarts-gl 3D 地球仪需要）
@@ -33,6 +36,8 @@ export function addSecurityHeaders(headers: Headers, opts: { isDownload?: boolea
     " https://challenges.cloudflare.com https://cdn.jsdelivr.net";
   const csp = opts.isDownload
     ? "default-src 'none'; style-src 'none'; script-src 'none'; frame-src 'none'; connect-src 'none'"
+    : opts.allowFrame
+    ? "default-src 'none'; style-src 'none'; script-src 'none'; connect-src 'none'; frame-ancestors 'self'"
     : [
         "default-src 'self'",
         // ECharts + echarts-gl 从 jsdelivr CDN 加载（用于全球分布地球仪）
@@ -47,7 +52,8 @@ export function addSecurityHeaders(headers: Headers, opts: { isDownload?: boolea
       ].join("; ");
 
   headers.set("Content-Security-Policy", csp);
-  headers.set("X-Frame-Options", "DENY"); // 禁止被 iframe 嵌入（防点击劫持）
+  // allowFrame 用于 /preview/raw：只允许同源页面（share.html）嵌入预览，外部站点仍禁止
+  headers.set("X-Frame-Options", opts.allowFrame ? "SAMEORIGIN" : "DENY");
   headers.set("X-Content-Type-Options", "nosniff"); // 防 MIME 嗅探
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   headers.set("Permissions-Policy", "geolocation=(), microphone=(), camera=(), payment=()");

@@ -385,6 +385,43 @@ async function signS3Request(
   return { url, headers };
 }
 
+/**
+ * 部分 S3/WebDAV 兼容后端忽略 Range 头、返回 200 全量对象。
+ * 按 offset/length 截取响应流，并在取够后取消上游读取，保证 Content-Range 与实际 body 一致。
+ */
+export function sliceResponseBody(
+  body: ReadableStream<Uint8Array>,
+  offset: number,
+  length: number
+): ReadableStream<Uint8Array> {
+  let toSkip = offset;
+  let remaining = length;
+  const reader = body.getReader();
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      while (remaining > 0) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        let chunk = value;
+        if (toSkip > 0) {
+          const skip = Math.min(toSkip, chunk.byteLength);
+          toSkip -= skip;
+          chunk = chunk.subarray(skip);
+          if (chunk.byteLength === 0) continue;
+        }
+        const take = chunk.subarray(0, Math.min(remaining, chunk.byteLength));
+        remaining -= take.byteLength;
+        controller.enqueue(take);
+      }
+      controller.close();
+      await reader.cancel().catch(() => {});
+    },
+    async cancel(reason) {
+      await reader.cancel(reason).catch(() => {});
+    },
+  });
+}
+
 /** 构造 S3 Provider —— 通用 S3 兼容存储 */
 export function createS3Provider(cfg: S3Config): StorageProvider {
   const endpoint = cfg.endpoint.replace(/\/+$/, "");
@@ -542,9 +579,14 @@ export function createS3Provider(cfg: S3Config): StorageProvider {
         throw new Error(`S3 GET failed: ${resp.status} ${text}`);
       }
       const sizeStr = resp.headers.get("Content-Length") || resp.headers.get("x-amz-meta-size") || "0";
-      const size = parseInt(sizeStr, 10) || 0;
+      let size = parseInt(sizeStr, 10) || 0;
+      let body = resp.body!;
+      if (range && resp.status !== 206) {
+        body = sliceResponseBody(body, range.offset, range.length ?? Number.MAX_SAFE_INTEGER);
+        size = range.length ?? size;
+      }
       return {
-        body: resp.body!,
+        body,
         size,
         contentType: resp.headers.get("Content-Type") || "application/octet-stream",
         etag: resp.headers.get("ETag") || "",
@@ -801,9 +843,15 @@ export function createWebDAVProvider(cfg: WebDAVConfig): StorageProvider {
       if (!resp.ok) throw new Error(`WebDAV GET failed: ${resp.status}`);
 
       const sizeStr = resp.headers.get("Content-Length") || "0";
+      let size = parseInt(sizeStr, 10) || 0;
+      let body = resp.body!;
+      if (range && resp.status !== 206) {
+        body = sliceResponseBody(body, range.offset, range.length ?? Number.MAX_SAFE_INTEGER);
+        size = range.length ?? size;
+      }
       return {
-        body: resp.body!,
-        size: parseInt(sizeStr, 10) || 0,
+        body,
+        size,
         contentType: resp.headers.get("Content-Type") || "application/octet-stream",
         etag: resp.headers.get("ETag") || "",
       };
