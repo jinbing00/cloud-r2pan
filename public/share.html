@@ -319,7 +319,6 @@ const I18N = {
     tooManyAttempts: '尝试过于频繁，请一分钟后再试',
     shared: '{d} 分享', expires: '{d} 到期',
     quotaWarn: '⚠️ 本月流量已达预设限额，下载服务已临时暂停，请联系管理员。',
-    hint: '下载由 {site} 提供 · 请勿重复下载',
     remaining: '剩余',
     copyDirectLink: '复制直链',
     copied: '已复制',
@@ -398,7 +397,6 @@ const I18N = {
     tooManyAttempts: 'Too many attempts, please try again in a minute',
     shared: 'shared {d}', expires: 'expires {d}',
     quotaWarn: '⚠️ Monthly traffic quota reached. Downloads are temporarily paused. Please contact the administrator.',
-    hint: 'Served by {site} · Please avoid duplicate downloads',
     remaining: 'Remaining',
     copyDirectLink: 'Copy direct link',
     copied: 'Copied',
@@ -729,8 +727,7 @@ function render(d, siteName, oauthErr, oauthProviders){
         <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         ${esc(t('download'))}
       </a>
-      ${d.direct_download_url ? `<button class="btn" id="copy-direct" style="margin-top:8px;background:rgba(255,255,255,.1);font-size:12px">📋 ${esc(t('copyDirectLink'))}</button>` : ''}
-      <div class="hint">${esc(t('hint', {site: siteName}))}</div>`}
+      ${d.direct_download_url ? `<button class="btn" id="copy-direct" style="margin-top:8px;background:rgba(255,255,255,.1);font-size:12px">📋 ${esc(t('copyDirectLink'))}</button>` : ''}`}
 
     ${previewBlock}
     ${qrBlock}
