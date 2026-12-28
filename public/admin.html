@@ -300,9 +300,6 @@ body {
   transition: background .2s;
 }
 .traffic-pill:hover { background: var(--sf-strong); }
-.traffic-pill .bar { width: 52px; height: 5px; border-radius: 3px; background: var(--track-bg); overflow: hidden; }
-.traffic-pill .bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg,#34d399,#0a84ff); transition: width .5s cubic-bezier(.22,1,.36,1); }
-.traffic-pill.danger .bar i { background: linear-gradient(90deg,#fbbf24,#ff453a); }
 .traffic-pill.danger { color: #ffb3ae; }
 .traffic-pill.static { cursor: default; }
 .traffic-pill.static:hover { background: var(--sf); }
@@ -2225,7 +2222,6 @@ async function showApp(prefetchedSession){
       <div class="spacer"></div>
       <div class="traffic-pill static">${esc(t('pillStandardStorage'))}</div>
       <div class="traffic-pill" id="traffic-pill" title="${esc(t('statTraffic'))}">
-        <span class="bar"><i id="pill-bar" style="width:0%"></i></span>
         <span id="pill-text">${esc(t('pillTrafficLabel'))}— / —</span>
       </div>
       <button class="btn sm" id="theme-toggle" title="🌙 / ☀️" style="font-size:16px;padding:9px 11px;line-height:1">${document.documentElement.dataset.theme === 'light' ? '🌙' : '☀️'}</button>
@@ -2302,7 +2298,6 @@ async function loadOverview(){
   const pill = $('#traffic-pill');
   if(pill){
     pill.classList.toggle('danger', s.traffic.quota_exceeded);
-    $('#pill-bar').style.width = (s.traffic.limit > 0 ? Math.min(100, s.traffic.percent) : 0) + '%';
     $('#pill-text').textContent = t('pillTrafficLabel') + (s.traffic.limit > 0
       ? `${fmtSize(s.traffic.used)} / ${fmtSize(s.traffic.limit)}`
       : `${fmtSize(s.traffic.used)} / ${t('unlimitedShort')}`);
