@@ -2968,7 +2968,7 @@ async function loadShares(){
         <button class="btn sm" id="cleanup-shares">${esc(t('cleanup'))}</button></div>
       ${shares.length ? `
       <div style="overflow-x:auto"><table class="tbl compact">
-        <thead><tr><th>${esc(t('colFile'))}</th><th style="width:76px">${esc(t('colLink'))}</th><th style="width:76px">${esc(t('passwordCol'))}</th><th style="width:100px">${esc(t('colDownloads'))} / ${esc(t('colExpires'))}</th><th style="width:128px">${esc(t('colCreated'))}</th><th>${esc(t('colExpires'))}</th><th style="width:68px">${esc(t('colStatus'))}</th><th style="width:96px">${esc(t('colActions'))}</th></tr></thead>
+        <thead><tr><th>${esc(t('colFile'))}</th><th style="width:76px">${esc(t('colLink'))}</th><th style="width:76px">${esc(t('passwordCol'))}</th><th style="width:128px">${esc(t('colCreated'))}</th><th style="width:100px">${esc(t('colDownloads'))}</th><th>${esc(t('colExpires'))}</th><th style="width:68px">${esc(t('colStatus'))}</th><th style="width:96px">${esc(t('colActions'))}</th></tr></thead>
         <tbody>${shares.map(s => {
           const pw = s.has_password ? (s.password_plain || '') : null;
           return `
@@ -2978,8 +2978,8 @@ async function loadShares(){
             <td class="mono">${pw ? `<div class="cell-btns">
               <button class="btn sm" data-cpw="${esc(pw)}" title="${esc(t('copyPassword'))}">${esc(t('copy'))}</button>
             </div>` : `<span style="color:var(--text-3)">—</span>`}</td>
-            <td class="num">${s.download_count} / ${s.max_downloads ?? '∞'}</td>
             <td class="num">${fmtTime(s.created_at)}</td>
+            <td class="num">${s.download_count}</td>
             <td class="num">${s.expires_at ? fmtTime(s.expires_at) : esc(t('forever'))}</td>
             <td><span class="tag ${s.status}"><i></i>${esc(t(STATUS_KEY[s.status]))}</span></td>
             <td><div class="cell-btns">
@@ -3172,8 +3172,10 @@ async function loadDirectLinks(){
         <thead><tr>
           <th>${esc(t('colFile'))}</th><th style="width:76px">${esc(t('colLink'))}</th>
           <th style="width:120px">备注</th>
-          <th style="width:100px">${esc(t('colDownloads'))} / ${esc(t('colExpires'))}</th>
-          <th style="width:128px">${esc(t('colCreated'))}</th><th style="width:68px">${esc(t('colStatus'))}</th>
+          <th style="width:128px">${esc(t('colCreated'))}</th>
+          <th style="width:100px">${esc(t('colDownloads'))}</th>
+          <th>${esc(t('colExpires'))}</th>
+          <th style="width:68px">${esc(t('colStatus'))}</th>
           <th style="width:84px">${esc(t('colActions'))}</th>
         </tr></thead>
         <tbody>${direct_links.map(d => `
@@ -3183,8 +3185,9 @@ async function loadDirectLinks(){
               <button class="btn sm" data-cdl="${location.origin}/d/${d.id}">${esc(t('copy'))}</button>
             </div></td>
             <td class="notes-cell" title="${esc(d.notes || '')}">${d.notes ? esc(d.notes) : '<span style="color:var(--text-3)">—</span>'}</td>
-            <td class="num">${d.download_count} / ${d.max_downloads ?? '∞'}</td>
             <td class="num">${fmtTime(d.created_at)}</td>
+            <td class="num">${d.download_count}</td>
+            <td class="num">${d.expires_at ? fmtTime(d.expires_at) : esc(t('forever'))}</td>
             <td><span class="tag ${d.status}"><i></i>${esc(t(STATUS_KEY[d.status]))}</span></td>
             <td><div class="cell-btns">
               <button class="btn sm danger" data-rvdl="${d.id}">${esc(t('revokeDirect'))}</button>
