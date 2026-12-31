@@ -351,6 +351,23 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   // 创建直链: POST /api/admin/direct-links
   // URL 格式：/d/{token}  或  /d/{token}/{filename}（带文件名后缀，向下兼容）
   // ══════════════════════════════════════════════════════════════
+  // 直链图形验证接口 /d/:token/captcha 与 /d/:token/captcha/verify
+  const directCaptchaMatch = /^\/d\/([A-Za-z0-9]+)\/captcha(\/verify)?$/.exec(path);
+  if (directCaptchaMatch) {
+    await ensureSchema(env);
+    const token = directCaptchaMatch[1];
+    if (!directCaptchaMatch[2]) {
+      if (req.method !== "GET") {
+        return new Response("Method Not Allowed", { status: 405 });
+      }
+      return handleCaptchaChallenge(req, env, token, "direct");
+    }
+    if (req.method !== "POST") {
+      return new Response("Method Not Allowed", { status: 405 });
+    }
+    return handleCaptchaVerify(req, env, token, "direct");
+  }
+
   const directMatch = /^\/d\/([A-Za-z0-9]+)(?:\/.*)?$/.exec(path);
   if (directMatch) {
     if (req.method !== "GET" && req.method !== "HEAD") {

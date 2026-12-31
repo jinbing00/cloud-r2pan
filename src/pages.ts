@@ -212,3 +212,179 @@ p { font-size: 15px; line-height: 1.65; color: rgba(255,255,255,.78); }
   addSecurityHeaders(headers);
   return new Response(html, { status, headers });
 }
+
+/** 直链图形验证页：/d/:token 开启图形验证且未携带有效凭证时展示 */
+export function serveDirectCaptchaPage(req: Request, token: string, opts: { siteTitle?: string } = {}): Response {
+  const lang = pickLang(req);
+  const zh = lang === "zh";
+  const site = esc(opts.siteTitle ?? "cloud-r2pan");
+  const T = {
+    title: zh ? "请完成图形验证" : "Image Verification",
+    hint: zh ? "完成下方图形验证后即可开始下载" : "Complete the image verification below to start downloading",
+    placeholder: zh ? "输入图中字符" : "Enter the characters",
+    verify: zh ? "验证" : "Verify",
+    refresh: zh ? "换一张" : "Refresh",
+    loading: zh ? "正在加载验证码…" : "Loading captcha…",
+    required: zh ? "请输入验证码" : "Please enter the captcha code",
+    invalid: zh ? "验证码错误，请重试" : "Incorrect captcha, please try again",
+    expired: zh ? "验证码已过期，已刷新" : "Captcha expired, refreshed",
+  };
+  const apiBase = `/d/${token}/captcha`;
+  const html = `<!DOCTYPE html>
+<html lang="${zh ? "zh-CN" : "en"}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(T.title)} · ${site}</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  padding: 24px; color: #fff; overflow: hidden; position: relative;
+  background: linear-gradient(160deg, #0b1026 0%, #1a1240 45%, #2a1045 100%);
+}
+.orb { position: fixed; border-radius: 50%; filter: blur(90px); opacity: .5; pointer-events: none; animation: drift 18s ease-in-out infinite alternate; }
+.o1 { width: 46vmax; height: 46vmax; background: #38bdf8; top: -18%; left: -14%; }
+.o2 { width: 40vmax; height: 40vmax; background: #8b5cf6; bottom: -20%; right: -10%; animation-delay: -6s; }
+.o3 { width: 30vmax; height: 30vmax; background: #ec4899; top: 55%; left: 8%; animation-delay: -12s; opacity: .35; }
+@keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(6vw, -5vh) scale(1.12); } }
+.card {
+  position: relative; width: 100%; max-width: 420px; text-align: center;
+  padding: 44px 32px 36px; border-radius: 32px;
+  background: linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,.05));
+  backdrop-filter: blur(32px) saturate(180%); -webkit-backdrop-filter: blur(32px) saturate(180%);
+  border: 1px solid rgba(255,255,255,.28);
+  box-shadow: 0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.35);
+  animation: rise .6s cubic-bezier(.22,1.2,.36,1) both;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(24px) scale(.96); } to { opacity: 1; transform: none; } }
+.icon {
+  width: 72px; height: 72px; margin: 0 auto 18px; border-radius: 22px;
+  display: flex; align-items: center; justify-content: center; font-size: 34px;
+  background: linear-gradient(145deg, rgba(255,255,255,.25), rgba(255,255,255,.08));
+  border: 1px solid rgba(255,255,255,.3);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 10px 26px rgba(0,0,0,.3);
+}
+h1 { font-size: 22px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 8px; }
+.hint { font-size: 13.5px; line-height: 1.6; color: rgba(255,255,255,.72); }
+.cap-row { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 18px; }
+.cap-img {
+  width: 148px; height: 52px; border-radius: 12px; flex: none; overflow: hidden;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: rgba(255,255,255,.5); cursor: pointer; user-select: none;
+}
+.cap-img svg { width: 100%; height: 100%; display: block; }
+.cap-refresh {
+  padding: 10px 14px; border-radius: 12px; cursor: pointer; font-family: inherit; font-size: 13px;
+  color: #bfdbfe; background: rgba(59,130,246,.18); border: 1px solid rgba(96,165,250,.4);
+  white-space: nowrap; transition: all .2s;
+}
+.cap-refresh:hover { background: rgba(59,130,246,.3); color: #fff; }
+.cap-input-row { display: flex; gap: 8px; margin-top: 12px; }
+.cap-input-row input {
+  flex: 1; min-width: 0; padding: 13px 14px; border-radius: 14px; text-align: center;
+  font-size: 17px; letter-spacing: .18em; font-family: ui-monospace,'SF Mono',monospace;
+  color: #fff; outline: none; text-transform: uppercase;
+  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.28);
+}
+.cap-input-row input::placeholder { color: rgba(255,255,255,.4); letter-spacing: normal; font-family: inherit; font-size: 14px; }
+.cap-input-row input:focus { border-color: #3d9bff; }
+.cap-btn {
+  padding: 0 24px; border: none; border-radius: 14px; font-size: 15px; font-weight: 650;
+  color: #fff; cursor: pointer; font-family: inherit; white-space: nowrap;
+  background: linear-gradient(180deg,#3d9bff,#0a7cff);
+  box-shadow: 0 8px 20px rgba(10,124,255,.32);
+}
+.cap-btn:disabled { opacity: .6; pointer-events: none; }
+.cap-err { margin-top: 10px; font-size: 13px; color: #ff8480; min-height: 18px; }
+.cap-box.shake { animation: shake .5s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-8px)} 40%,80%{transform:translateX(8px)} }
+.brand { position: fixed; bottom: 22px; left: 0; right: 0; text-align: center; font-size: 13px; color: rgba(255,255,255,.4); letter-spacing: .08em; }
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+<div class="card">
+  <div class="icon">🔗</div>
+  <h1>${esc(T.title)}</h1>
+  <div class="hint">${esc(T.hint)}</div>
+  <div class="cap-box" id="cap-box">
+    <div class="cap-row">
+      <div class="cap-img" id="cap-img" title="${esc(T.refresh)}">${esc(T.loading)}</div>
+      <button class="cap-refresh" id="cap-refresh" type="button">${esc(T.refresh)}</button>
+    </div>
+    <div class="cap-input-row">
+      <input type="text" id="cap-code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(T.placeholder)}" enterkeyhint="done">
+      <button class="cap-btn" id="cap-go" type="button">${esc(T.verify)}</button>
+    </div>
+    <div class="cap-err" id="cap-err"></div>
+  </div>
+</div>
+<div class="brand">Powered by ${site}</div>
+<script>
+(function(){
+  var API = ${JSON.stringify(apiBase)};
+  var T = ${JSON.stringify(T)};
+  var box = document.getElementById('cap-box');
+  var imgBox = document.getElementById('cap-img');
+  var input = document.getElementById('cap-code');
+  var btn = document.getElementById('cap-go');
+  var refresh = document.getElementById('cap-refresh');
+  var err = document.getElementById('cap-err');
+  var capId = '', busy = false;
+  function shake(){ box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); }
+  function load(){
+    capId = ''; input.value = '';
+    imgBox.textContent = T.loading;
+    fetch(API, { cache: 'no-store' }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, j: j }; });
+    }).then(function(x){
+      if(!x.ok || !x.j.svg) throw 0;
+      capId = x.j.id; imgBox.innerHTML = x.j.svg;
+      btn.disabled = false; input.focus();
+    }).catch(function(){
+      imgBox.textContent = T.invalid; btn.disabled = false;
+    });
+  }
+  function submit(){
+    if(busy) return;
+    var code = input.value.trim().toUpperCase();
+    if(!code || !capId){ err.textContent = T.required; shake(); input.focus(); return; }
+    busy = true; btn.disabled = true; err.textContent = '';
+    fetch(API + '/verify', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: capId, code: code })
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, j: j }; });
+    }).then(function(x){
+      if(x.ok && x.j.pass){
+        var u = new URL(location.href);
+        u.searchParams.set('v', x.j.pass);
+        location.href = u.toString();
+        return;
+      }
+      var msg = x.j.error === 'captcha_expired' ? T.expired : T.invalid;
+      busy = false;
+      load();
+      err.textContent = msg;
+      shake();
+    }).catch(function(){
+      busy = false; btn.disabled = false; err.textContent = T.invalid;
+    });
+  }
+  imgBox.onclick = load;
+  refresh.onclick = load;
+  btn.onclick = submit;
+  input.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); submit(); } });
+  load();
+})();
+</script>
+</body>
+</html>`;
+  const headers = new Headers({ "content-type": "text/html;charset=utf-8", "cache-control": "no-store" });
+  addSecurityHeaders(headers);
+  return new Response(html, { status: 200, headers });
+}

@@ -3,7 +3,7 @@ import { getSettings, addTraffic, consumePreviewQuota } from "./settings";
 import { parseUA } from "./ua";
 import { clientIp, isAdminWhitelisted, rateLimitLogin } from "./auth";
 import { findCodeByString, checkCodeUsable, activateCodeIfNeeded, deductQuota, formatCodeStatus } from "./codes";
-import { errorPage, json } from "./pages";
+import { errorPage, json, serveDirectCaptchaPage } from "./pages";
 import { hmacHex, sha256Hex, randomHex, safeEqual, decryptSecret } from "./crypto";
 import { verifyOAuthSession } from "./oauth";
 import { createCaptcha, verifyCaptchaCode, issueCaptchaPass, verifyCaptchaPass } from "./captcha";
@@ -187,10 +187,10 @@ async function isCaptchaGatePassed(
   return await verifyCaptchaPass(env, token, pass);
 }
 
-/** GET /s/:token/captcha —— 生成图形验证码（SVG） */
-export async function handleCaptchaChallenge(req: Request, env: Env, token: string): Promise<Response> {
+/** GET /s/:token/captcha 或 /d/:token/captcha —— 生成图形验证码（SVG） */
+export async function handleCaptchaChallenge(req: Request, env: Env, token: string, kind: "share" | "direct" = "share"): Promise<Response> {
   if (req.method !== "GET") return json({ error: "method_not_allowed" }, { status: 405 });
-  const row = await getShare(env, token);
+  const row = kind === "direct" ? await getDirectLink(env, token) : await getShare(env, token);
   if (!row) return json({ error: "not_found" }, { status: 404 });
   const settings = await getSettings(env);
   if (!settings.captchaEnabled) return json({ error: "captcha_disabled" }, { status: 404 });
@@ -198,10 +198,10 @@ export async function handleCaptchaChallenge(req: Request, env: Env, token: stri
   return json({ ok: true, id: c.id, svg: c.svg, expires_in: c.expiresInSec });
 }
 
-/** POST /s/:token/captcha/verify —— 校验图形验证码，通过后返回凭证 pass */
-export async function handleCaptchaVerify(req: Request, env: Env, token: string): Promise<Response> {
+/** POST /s/:token/captcha/verify 或 /d/:token/captcha/verify —— 校验图形验证码，通过后返回凭证 pass */
+export async function handleCaptchaVerify(req: Request, env: Env, token: string, kind: "share" | "direct" = "share"): Promise<Response> {
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, { status: 405 });
-  const row = await getShare(env, token);
+  const row = kind === "direct" ? await getDirectLink(env, token) : await getShare(env, token);
   if (!row) return json({ error: "not_found" }, { status: 404 });
   const settings = await getSettings(env);
   if (!settings.captchaEnabled) return json({ error: "captcha_disabled" }, { status: 404 });
@@ -623,6 +623,11 @@ export async function handleDirectDownload(
     { zh: "该直链已超过有效期。", en: "Direct link expired." });
   if (row.max_downloads && row.download_count >= row.max_downloads) return errorPage(req, 410, { zh: "下载次数已达上限", en: "Download Limit Reached" },
     { zh: `名额已用完。`, en: `Quota used up.` });
+
+  // 图形验证（开启后直链下载也需先完成验证，通过后带 v=pass 重试）
+  if (!(await isCaptchaGatePassed(req, env, settings, token))) {
+    return serveDirectCaptchaPage(req, token, { siteTitle: settings.siteTitle });
+  }
 
   {
     const whitelisted = isAdminWhitelisted(ip, settings.adminIps);
