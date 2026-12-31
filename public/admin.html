@@ -409,6 +409,15 @@ body {
 .tbl .num { font-variant-numeric: tabular-nums; }
 .mono { font-family: ui-monospace, "SF Mono", "Cascadia Code", monospace; font-size: 12.5px; }
 .name-cell { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+.tbl.compact { font-size: 13px; }
+.tbl.compact th { padding: 9px 8px; font-size: 12px; white-space: normal; line-height: 1.25; }
+.tbl.compact td { padding: 10px 8px; }
+.tbl.compact .name-cell { max-width: 230px; }
+.tbl.compact .btn.sm { padding: 5px 11px; font-size: 12.5px; border-radius: 10px; }
+.tbl.compact td.num { font-size: 12.5px; }
+.tbl.compact .tag { padding: 3px 8px; font-size: 11.5px; }
+.tbl.compact .notes-cell { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+.cell-btns { display: flex; align-items: center; gap: 4px; }
 .empty { padding: 44px 20px; text-align: center; color: var(--text-3); font-size: 14px; }
 .empty .icon { font-size: 34px; margin-bottom: 10px; opacity: .7; }
 
@@ -621,6 +630,7 @@ body {
 .actions-cell { display: flex; gap: 6px; }
 @media (max-width: 720px) {
   .tbl th:nth-child(n+5), .tbl td:nth-child(n+5) { display: none; }
+  .tbl.compact th:nth-child(n+5), .tbl.compact td:nth-child(n+5) { display: table-cell; }
   .topbar .sub { display: none; }
 }
 </style>
@@ -747,7 +757,7 @@ const I18N = {
     fileDeleted: '文件已删除',
     loadingErr: '加载失败',
     // 分享密码显示
-    showPassword: '显示', hidePassword: '隐藏', copyPassword: '复制密码',
+    copyPassword: '复制密码',
     passwordCol: '密码', noPassword: '无',
     // 登录安全
     secTitle: '登录安全审计',
@@ -1206,7 +1216,7 @@ const I18N = {
     fileDeleted: 'File deleted',
     loadingErr: 'Failed to load',
     // 分享密码显示
-    showPassword: 'Show', hidePassword: 'Hide', copyPassword: 'Copy password',
+    copyPassword: 'Copy password',
     passwordCol: 'Password', noPassword: 'None',
     // 登录安全
     secTitle: 'Login Security',
@@ -2957,23 +2967,25 @@ async function loadShares(){
       <div class="section-title"><h2>🔗 ${esc(t('sharesTitle'))}（${shares.length}）</h2>
         <button class="btn sm" id="cleanup-shares">${esc(t('cleanup'))}</button></div>
       ${shares.length ? `
-      <div style="overflow-x:auto"><table class="tbl">
-        <thead><tr><th>${esc(t('colFile'))}</th><th>${esc(t('colLink'))}</th><th>${esc(t('passwordCol'))}</th><th>${esc(t('colDownloads'))} / ${esc(t('colExpires'))}</th><th>${esc(t('colCreated'))}</th><th>${esc(t('colExpires'))}</th><th>${esc(t('colStatus'))}</th><th style="width:130px">${esc(t('colActions'))}</th></tr></thead>
+      <div style="overflow-x:auto"><table class="tbl compact">
+        <thead><tr><th>${esc(t('colFile'))}</th><th style="width:76px">${esc(t('colLink'))}</th><th style="width:76px">${esc(t('passwordCol'))}</th><th style="width:100px">${esc(t('colDownloads'))} / ${esc(t('colExpires'))}</th><th style="width:128px">${esc(t('colCreated'))}</th><th>${esc(t('colExpires'))}</th><th style="width:68px">${esc(t('colStatus'))}</th><th style="width:96px">${esc(t('colActions'))}</th></tr></thead>
         <tbody>${shares.map(s => {
           const pw = s.has_password ? (s.password_plain || '') : null;
           return `
           <tr>
-            <td class="name-cell">${ficon(s.file_name)} ${esc(s.file_name)}${s.download_name && s.download_name !== s.file_name ? `<div style="font-size:11px;color:#6ee7b7;margin-top:2px">↳ ${esc(s.download_name)}</div>` : ''}</td>
-            <td class="mono">${s.has_password?'🔒 ':''}<a href="/s/${s.id}" target="_blank" style="color:var(--blue);text-decoration:none">/s/${s.id}</a>
-              <button class="btn sm" data-csl="${location.origin}/s/${s.id}" style="padding:1px 6px;font-size:10px;margin-left:4px">📋</button></td>
-            <td class="mono">${pw ? `<span id="pw-${s.id}" style="font-family:ui-monospace,'SF Mono',monospace;color:#fde68a">••••••</span>
-              <button class="btn sm" data-pw="${s.id}" data-val="${esc(pw)}" style="padding:2px 8px;font-size:11px;margin-left:4px">👁</button>
-              <button class="btn sm" data-cpw="${esc(pw)}" style="padding:2px 8px;font-size:11px">📋</button>` : `<span style="color:var(--text-3)">—</span>`}</td>
+            <td class="name-cell" title="${esc(s.file_name)}">${ficon(s.file_name)} ${esc(s.file_name)}${s.download_name && s.download_name !== s.file_name ? `<div style="font-size:11px;color:#6ee7b7;margin-top:2px">↳ ${esc(s.download_name)}</div>` : ''}</td>
+            <td class="mono"><div class="cell-btns">${s.has_password ? '🔒' : ''}<button class="btn sm" data-csl="${location.origin}/s/${s.id}">${esc(t('copy'))}</button></div></td>
+            <td class="mono">${pw ? `<div class="cell-btns">
+              <button class="btn sm" data-cpw="${esc(pw)}" title="${esc(t('copyPassword'))}">${esc(t('copy'))}</button>
+            </div>` : `<span style="color:var(--text-3)">—</span>`}</td>
             <td class="num">${s.download_count} / ${s.max_downloads ?? '∞'}</td>
             <td class="num">${fmtTime(s.created_at)}</td>
             <td class="num">${s.expires_at ? fmtTime(s.expires_at) : esc(t('forever'))}</td>
             <td><span class="tag ${s.status}"><i></i>${esc(t(STATUS_KEY[s.status]))}</span></td>
-            <td><button class="btn sm" data-qr="/s/${s.id}">QR</button> <button class="btn sm danger" data-rv="${s.id}">${esc(t('revoke'))}</button></td>
+            <td><div class="cell-btns">
+              <button class="btn sm" data-qr="/s/${s.id}">QR</button>
+              <button class="btn sm danger" data-rv="${s.id}">${esc(t('revoke'))}</button>
+            </div></td>
           </tr>`;
         }).join('')}
         </tbody>
@@ -2993,20 +3005,6 @@ async function loadShares(){
   });
   // 二维码
   $$('[data-qr]').forEach(b => b.onclick = () => openQrModal(b.dataset.qr));
-  // 密码显示/隐藏
-  $$('[data-pw]').forEach(b => {
-    b.onclick = () => {
-      const id = b.dataset.pw, val = b.dataset.val;
-      const el = $(`#pw-${id}`);
-      if(el.textContent === '••••••') {
-        el.textContent = val;
-        b.textContent = '🙈';
-      } else {
-        el.textContent = '••••••';
-        b.textContent = '👁';
-      }
-    };
-  });
   // 复制密码
   $$('[data-cpw]').forEach(b => {
     b.onclick = () => copyText(b.dataset.cpw);
@@ -3170,24 +3168,27 @@ async function loadDirectLinks(){
       <div class="section-title"><h2>🔗 ${esc(t('directLinksTitle'))}（${direct_links.length}）</h2>
         <button class="btn sm" id="cleanup-directs">${esc(t('cleanupDirects'))}</button></div>
       ${direct_links.length ? `
-      <div style="overflow-x:auto"><table class="tbl">
+      <div style="overflow-x:auto"><table class="tbl compact">
         <thead><tr>
-          <th>${esc(t('colFile'))}</th><th>${esc(t('colLink'))}</th>
-          <th>备注</th>
-          <th>${esc(t('colDownloads'))} / ${esc(t('colExpires'))}</th>
-          <th>${esc(t('colCreated'))}</th><th>${esc(t('colStatus'))}</th>
-          <th style="width:80px">${esc(t('colActions'))}</th>
+          <th>${esc(t('colFile'))}</th><th style="width:76px">${esc(t('colLink'))}</th>
+          <th style="width:120px">备注</th>
+          <th style="width:100px">${esc(t('colDownloads'))} / ${esc(t('colExpires'))}</th>
+          <th style="width:128px">${esc(t('colCreated'))}</th><th style="width:68px">${esc(t('colStatus'))}</th>
+          <th style="width:84px">${esc(t('colActions'))}</th>
         </tr></thead>
         <tbody>${direct_links.map(d => `
           <tr>
-            <td class="name-cell">${ficon(d.file_name)} ${esc(d.file_name)}${d.download_name && d.download_name !== d.file_name ? `<div style="font-size:11px;color:#6ee7b7;margin-top:2px">↳ ${esc(d.download_name)}</div>` : ''}</td>
-            <td class="mono"><a href="/d/${d.id}" target="_blank" style="color:#fde68a;text-decoration:none">/d/${d.id}</a>
-              <button class="btn sm" data-cdl="${location.origin}/d/${d.id}" style="padding:1px 6px;font-size:10px;margin-left:4px">📋</button></td>
-            <td>${d.notes ? esc(d.notes) : '<span style="color:var(--text-3)">—</span>'}</td>
+            <td class="name-cell" title="${esc(d.file_name)}">${ficon(d.file_name)} ${esc(d.file_name)}${d.download_name && d.download_name !== d.file_name ? `<div style="font-size:11px;color:#6ee7b7;margin-top:2px">↳ ${esc(d.download_name)}</div>` : ''}</td>
+            <td class="mono"><div class="cell-btns">
+              <button class="btn sm" data-cdl="${location.origin}/d/${d.id}">${esc(t('copy'))}</button>
+            </div></td>
+            <td class="notes-cell" title="${esc(d.notes || '')}">${d.notes ? esc(d.notes) : '<span style="color:var(--text-3)">—</span>'}</td>
             <td class="num">${d.download_count} / ${d.max_downloads ?? '∞'}</td>
             <td class="num">${fmtTime(d.created_at)}</td>
             <td><span class="tag ${d.status}"><i></i>${esc(t(STATUS_KEY[d.status]))}</span></td>
-            <td><button class="btn sm danger" data-rvdl="${d.id}">${esc(t('revokeDirect'))}</button></td>
+            <td><div class="cell-btns">
+              <button class="btn sm danger" data-rvdl="${d.id}">${esc(t('revokeDirect'))}</button>
+            </div></td>
           </tr>`).join('')}
         </tbody>
       </table></div>` : `<div class="empty"><div class="icon">🔗</div>${esc(t('noDirectLinks'))}</div>`}
