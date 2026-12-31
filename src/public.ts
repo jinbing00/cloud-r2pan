@@ -6,6 +6,7 @@ import { findCodeByString, checkCodeUsable, activateCodeIfNeeded, deductQuota, f
 import { errorPage, json } from "./pages";
 import { hmacHex, sha256Hex, randomHex, safeEqual, decryptSecret } from "./crypto";
 import { verifyOAuthSession } from "./oauth";
+import { createCaptcha, verifyCaptchaCode, issueCaptchaPass, verifyCaptchaPass } from "./captcha";
 import { createStorageProvider, sliceResponseBody, type StorageProvider } from "./storage";
 
 /** 懒加载 StorageProvider —— 和 admin.ts 类似 */
@@ -165,6 +166,55 @@ async function verifyShareToken(env: Env, token: string, query: string): Promise
   return safeEqual(t.slice(i + 1), want);
 }
 
+/* ═══════════ 分享页图形验证 ═══════════
+ * 开启 captchaEnabled 后，访问分享页需先完成图形验证；
+ * 通过后颁发签名凭证 pass（URL 参数 v 或请求头 x-captcha-pass），
+ * 下载 / 密码解锁 / 打开预览均需携带有效 pass。
+ */
+function captchaPassFromRequest(req: Request): string {
+  return new URL(req.url).searchParams.get("v") || req.headers.get("x-captcha-pass") || "";
+}
+
+async function isCaptchaGatePassed(
+  req: Request,
+  env: Env,
+  settings: { captchaEnabled: boolean },
+  token: string,
+  bodyPass?: string
+): Promise<boolean> {
+  if (!settings.captchaEnabled) return true;
+  const pass = bodyPass || captchaPassFromRequest(req);
+  return await verifyCaptchaPass(env, token, pass);
+}
+
+/** GET /s/:token/captcha —— 生成图形验证码（SVG） */
+export async function handleCaptchaChallenge(req: Request, env: Env, token: string): Promise<Response> {
+  if (req.method !== "GET") return json({ error: "method_not_allowed" }, { status: 405 });
+  const row = await getShare(env, token);
+  if (!row) return json({ error: "not_found" }, { status: 404 });
+  const settings = await getSettings(env);
+  if (!settings.captchaEnabled) return json({ error: "captcha_disabled" }, { status: 404 });
+  const c = await createCaptcha(env);
+  return json({ ok: true, id: c.id, svg: c.svg, expires_in: c.expiresInSec });
+}
+
+/** POST /s/:token/captcha/verify —— 校验图形验证码，通过后返回凭证 pass */
+export async function handleCaptchaVerify(req: Request, env: Env, token: string): Promise<Response> {
+  if (req.method !== "POST") return json({ error: "method_not_allowed" }, { status: 405 });
+  const row = await getShare(env, token);
+  if (!row) return json({ error: "not_found" }, { status: 404 });
+  const settings = await getSettings(env);
+  if (!settings.captchaEnabled) return json({ error: "captcha_disabled" }, { status: 404 });
+  let body: { id?: string; code?: string } = {};
+  try {
+    body = await req.json();
+  } catch {}
+  const r = await verifyCaptchaCode(env, String(body.id ?? ""), String(body.code ?? ""));
+  if (!r.ok) return json({ error: r.error }, { status: 400 });
+  const pass = await issueCaptchaPass(env, token);
+  return json({ ok: true, pass });
+}
+
 /* ═══════════ 在线预览 ═══════════
  * 预览次数为「全站共用」的月度总额度（settings.previewLimit），所有分享共享同一份，
  * 跨月自动重置。打开一次预览 = 计 1 次；预览原始流用短时 HMAC 令牌（pv）授权，
@@ -269,6 +319,8 @@ export async function handleShareInfo(req: Request, env: Env, token: string): Pr
       .bind(token).run().catch(() => {}); // 不 await，不阻塞响应
   }
 
+  const captchaRequired = settings.captchaEnabled && !(await verifyCaptchaPass(env, token, captchaPassFromRequest(req)));
+
   return json({
     status,
     name: row.name,
@@ -281,6 +333,10 @@ export async function handleShareInfo(req: Request, env: Env, token: string): Pr
     needs_password: !!row.password_hash,
     quota_exceeded: quotaExceeded,
     site_title: settings.siteTitle,
+    captcha: {
+      enabled: settings.captchaEnabled,
+      required: captchaRequired,
+    },
     turnstile: {
       enabled,
       sitekey,
@@ -343,13 +399,16 @@ export async function handleVerify(req: Request, env: Env, token: string): Promi
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, { status: 405 });
   const row = await getShare(env, token);
   if (!row) return json({ error: "not_found" }, { status: 404 });
-  let body: { password?: string; turnstile?: string } = {};
+  let body: { password?: string; turnstile?: string; pass?: string } = {};
   try {
     body = await req.json();
   } catch {}
 
   const settings = await getSettings(env);
   const ip = clientIp(req);
+  if (!(await isCaptchaGatePassed(req, env, settings, token, String(body.pass ?? "")))) {
+    return json({ error: "captcha_required" }, { status: 403 });
+  }
   const turnstileOn = await isTurnstileEnabled(env, settings) && (settings.turnstileMode === "both");
 
   // Turnstile 校验（both 模式下必须有有效 token）
@@ -424,6 +483,12 @@ export async function handleDownload(
     { zh: "该分享已超过有效期。", en: "This share has expired." });
   if (row.max_downloads && row.download_count >= row.max_downloads) return errorPage(req, 410, { zh: "下载次数已达上限", en: "Download Limit Reached" },
     { zh: `该资源允许下载 ${row.max_downloads} 次，名额已用完。`, en: `Download limit (${row.max_downloads}) reached.` });
+
+  if (!(await isCaptchaGatePassed(req, env, settings, token))) {
+    return errorPage(req, 403, { zh: "需要图形验证", en: "Captcha Required" },
+      { zh: "请先在分享页完成图形验证。", en: "Please complete the image verification on the share page." },
+      { siteTitle: settings.siteTitle });
+  }
 
   if (row.password_hash && !(await verifyShareToken(env, token, new URL(req.url).search))) {
     return errorPage(req, 403, { zh: "需要访问密码", en: "Password Required" },
@@ -854,6 +919,10 @@ export async function handlePreviewOpen(req: Request, env: Env, token: string): 
 
   const kind = previewKind(row.mime, row.name);
   if (kind === "none") return json({ ok: false, error: "not_previewable" }, { status: 415 });
+
+  if (!(await isCaptchaGatePassed(req, env, settings, token))) {
+    return json({ ok: false, error: "captcha_required" }, { status: 403 });
+  }
 
   // 访问密码：复用下载授权令牌 t（由 /verify 颁发）
   if (row.password_hash && !(await verifyShareToken(env, token, url.search))) {

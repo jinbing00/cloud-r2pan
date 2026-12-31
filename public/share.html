@@ -103,6 +103,42 @@ h1 { font-size: 21px; font-weight: 700; letter-spacing: -.02em; word-break: brea
 .pw.shake input { animation: shake .5s; }
 @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-8px)} 40%,80%{transform:translateX(8px)} }
 
+/* 图形验证码 */
+.cap-box { margin-top: 22px; }
+.cap-hint { font-size: 13px; color: rgba(255,255,255,.62); line-height: 1.6; }
+.cap-row { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 14px; }
+.cap-img {
+  width: 148px; height: 52px; border-radius: 12px; flex: none; overflow: hidden;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: rgba(255,255,255,.5); cursor: pointer; user-select: none;
+}
+.cap-img svg { width: 100%; height: 100%; display: block; }
+.cap-refresh {
+  padding: 10px 14px; border-radius: 12px; cursor: pointer; font-family: inherit; font-size: 13px;
+  color: #bfdbfe; background: rgba(59,130,246,.18); border: 1px solid rgba(96,165,250,.4);
+  white-space: nowrap; transition: all .2s;
+}
+.cap-refresh:hover { background: rgba(59,130,246,.3); color: #fff; }
+.cap-input-row { display: flex; gap: 8px; margin-top: 12px; }
+.cap-input-row input {
+  flex: 1; min-width: 0; padding: 13px 14px; border-radius: 14px; text-align: center;
+  font-size: 17px; letter-spacing: .18em; font-family: ui-monospace,'SF Mono',monospace;
+  color: #fff; outline: none; text-transform: uppercase;
+  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.28);
+}
+.cap-input-row input::placeholder { color: rgba(255,255,255,.4); letter-spacing: normal; font-family: inherit; font-size: 14px; }
+.cap-input-row input:focus { border-color: #3d9bff; }
+.cap-btn {
+  padding: 0 24px; border: none; border-radius: 14px; font-size: 15px; font-weight: 650;
+  color: #fff; cursor: pointer; font-family: inherit; white-space: nowrap;
+  background: linear-gradient(180deg,#3d9bff,#0a7cff);
+  box-shadow: 0 8px 20px rgba(10,124,255,.32);
+}
+.cap-btn:disabled { opacity: .6; pointer-events: none; }
+.cap-err { margin-top: 10px; font-size: 13px; color: #ff8480; min-height: 18px; }
+.cap-box.shake { animation: shake .5s; }
+
 /* Turnstile */
 .ts-wrap {
   width: 100%; margin-top: 22px; display: flex; justify-content: center;
@@ -291,6 +327,15 @@ const I18N = {
     wrongPassword: '密码错误，请重试',
     pwRequired: '请输入访问密码',
     tooManyAttempts: '尝试过于频繁，请一分钟后再试',
+    captchaTitle: '请完成图形验证',
+    captchaHint: '完成下方图形验证后，即可查看并下载文件',
+    captchaPlaceholder: '输入图中字符',
+    captchaVerify: '验证',
+    captchaRefresh: '换一张',
+    captchaLoading: '正在加载验证码…',
+    captchaRequired: '请输入验证码',
+    captchaInvalid: '验证码错误，请重试',
+    captchaExpired: '验证码已过期，已刷新',
     shared: '{d} 分享', expires: '{d} 到期',
     quotaWarn: '⚠️ 本月流量已达预设限额，下载服务已临时暂停，请联系管理员。',
     remaining: '剩余',
@@ -370,6 +415,15 @@ const I18N = {
     wrongPassword: 'Incorrect password, please try again',
     pwRequired: 'Please enter the password',
     tooManyAttempts: 'Too many attempts, please try again in a minute',
+    captchaTitle: 'Image Verification',
+    captchaHint: 'Complete the image verification below to view and download the file',
+    captchaPlaceholder: 'Enter the characters',
+    captchaVerify: 'Verify',
+    captchaRefresh: 'Refresh',
+    captchaLoading: 'Loading captcha…',
+    captchaRequired: 'Please enter the captcha code',
+    captchaInvalid: 'Incorrect captcha, please try again',
+    captchaExpired: 'Captcha expired, refreshed',
     shared: 'shared {d}', expires: 'expires {d}',
     quotaWarn: '⚠️ Monthly traffic quota reached. Downloads are temporarily paused. Please contact the administrator.',
     remaining: 'Remaining',
@@ -498,6 +552,11 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function getBoundCode(){ try { return localStorage.getItem('r2pan_code')?.trim().toUpperCase() || null; } catch { return null; } }
 function setBoundCode(c){ try { if(c) localStorage.setItem('r2pan_code', c.trim().toUpperCase()); else localStorage.removeItem('r2pan_code'); } catch {} }
 
+// 图形验证通过凭证（sessionStorage：同一标签页刷新免重复验证）
+function capPassKey(){ return 'r2pan_cap_' + token; }
+function getCapPass(){ try { return sessionStorage.getItem(capPassKey()) || ''; } catch { return ''; } }
+function setCapPass(v){ try { if(v) sessionStorage.setItem(capPassKey(), v); else sessionStorage.removeItem(capPassKey()); } catch {} }
+
 // 二维码库懒加载（qrcode-generator，按需从 jsdelivr 拉取一次并缓存）
 let _qrLibPromise = null;
 function loadQrLib(){
@@ -559,7 +618,8 @@ async function boot(){
   let info;
   let oauthProviders = [];
   try{
-    const r = await fetch(`/s/${token}/info`, {cache:'no-store'});
+    const capPass = getCapPass();
+    const r = await fetch(`/s/${token}/info`, {cache:'no-store', headers: capPass ? {'x-captcha-pass': capPass} : {}});
     if(!r.ok) throw 0;
     info = await r.json();
   }catch{ renderError(t('notFoundTitle'), t('notFoundMsg')); return; }
@@ -575,7 +635,72 @@ async function boot(){
   }
   const siteName = info.site_title || 'cloud-r2pan';
   document.title = t('pageTitle', {site: siteName});
+  // 图形验证开启且尚未通过：先只展示验证码
+  if (info.captcha?.enabled && info.captcha?.required) {
+    renderCaptchaGate(info, siteName);
+    return;
+  }
   render(info, siteName, oauthErr, oauthProviders);
+}
+
+function renderCaptchaGate(d, siteName){
+  const ext = extOf(d.name);
+  $('#app').innerHTML = `
+    <div class="file-icon"><span class="ext" style="color:${extColor(d.name)}">${esc((ext||'FILE').toUpperCase())}</span></div>
+    <h1>${esc(d.name)}</h1>
+    <div class="meta"><span>${fmtSize(d.size)}</span></div>
+    <div class="cap-box" id="cap-box">
+      <div class="cap-hint">${esc(t('captchaHint'))}</div>
+      <div class="cap-row">
+        <div class="cap-img" id="cap-img" title="${esc(t('captchaRefresh'))}">${esc(t('captchaLoading'))}</div>
+        <button class="cap-refresh" id="cap-refresh" type="button">${esc(t('captchaRefresh'))}</button>
+      </div>
+      <div class="cap-input-row">
+        <input type="text" id="cap-code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(t('captchaPlaceholder'))}" enterkeyhint="done">
+        <button class="cap-btn" id="cap-go" type="button">${esc(t('captchaVerify'))}</button>
+      </div>
+      <div class="cap-err" id="cap-err"></div>
+    </div>`;
+  const box = $('#cap-box'), imgBox = $('#cap-img'), input = $('#cap-code'), btn = $('#cap-go'), err = $('#cap-err');
+  let capId = '';
+  const shake = () => { box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); };
+  async function load(){
+    capId = ''; input.value = '';
+    imgBox.innerHTML = esc(t('captchaLoading'));
+    try{
+      const r = await fetch(`/s/${token}/captcha`, {cache:'no-store'});
+      const j = await r.json().catch(() => ({}));
+      if(!r.ok || !j.svg) throw 0;
+      capId = j.id; imgBox.innerHTML = j.svg;
+    }catch{ imgBox.innerHTML = `<span>${esc(t('captchaInvalid'))}</span>`; }
+    btn.disabled = false;
+    input.focus();
+  }
+  async function submit(){
+    const code = input.value.trim().toUpperCase();
+    if(!code || !capId){ err.textContent = t('captchaRequired'); shake(); input.focus(); return; }
+    btn.disabled = true; err.textContent = '';
+    try{
+      const r = await fetch(`/s/${token}/captcha/verify`, {
+        method: 'POST', headers: {'content-type': 'application/json'},
+        body: JSON.stringify({ id: capId, code })
+      });
+      const j = await r.json().catch(() => ({}));
+      if(r.ok && j.pass){ setCapPass(j.pass); boot(); return; }
+      const msg = j.error === 'captcha_expired' ? t('captchaExpired') : t('captchaInvalid');
+      await load();
+      err.textContent = msg;
+      shake();
+    }catch{
+      err.textContent = t('captchaInvalid');
+      btn.disabled = false;
+    }
+  }
+  imgBox.onclick = load;
+  document.getElementById('cap-refresh').onclick = load;
+  btn.onclick = submit;
+  input.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); submit(); } });
+  load();
 }
 
 function renderError(title,msg){
@@ -788,6 +913,8 @@ function render(d, siteName, oauthErr, oauthProviders){
     for(let attempt = 0; attempt < 5; attempt++){
       if(!pass){ pass = await askPasswordInModal(); if(!pass) return { aborted:true }; }
       const body = { password: pass };
+      const capPass = getCapPass();
+      if(capPass) body.pass = capPass;
       if(tsEnabled && ts.sitekey && ts.mode === 'both'){
         const tk = await ensureTurnstile();
         if(tk) body.turnstile = tk; else return { aborted:true };
@@ -798,6 +925,7 @@ function render(d, siteName, oauthErr, oauthProviders){
         if(r.ok && j.url){
           return { ticket: new URL(j.url, location.origin).searchParams.get('t') };
         }
+        if(r.status === 403 && j.error === 'captcha_required') return { captcha:true };
       }catch{}
       const errBox = document.getElementById('pv-pw-err');
       if(errBox) errBox.textContent = t('wrongPassword');
@@ -861,9 +989,12 @@ function render(d, siteName, oauthErr, oauthProviders){
     const addQ = kv => { qs += (qs ? '&' : '?') + kv; };
     if(d.needs_password){
       const res = await resolvePasswordTicket();
+      if(res.captcha){ close(); setCapPass(''); boot(); return; }
       if(res.aborted){ close(); return; }
       addQ('t=' + encodeURIComponent(res.ticket));
     }
+    const capPass = getCapPass();
+    if(capPass) addQ('v=' + encodeURIComponent(capPass));
     const tk = await ensureTurnstile();
     if(tk) addQ('cf=' + encodeURIComponent(tk));
     const code = getBoundCode();
@@ -881,6 +1012,7 @@ function render(d, siteName, oauthErr, oauthProviders){
       else if(j.error === 'oauth_required') msg = t('previewNeedOauth');
       else if(j.error === 'not_previewable') msg = t('previewNotSupported');
       else if(j.error === 'turnstile_required') msg = t('turnstileFail');
+      else if(j.error === 'captcha_required'){ close(); setCapPass(''); boot(); return; }
       body.innerHTML = `<div class="pv-warn">${esc(msg)}</div>`;
       return;
     }
@@ -1092,6 +1224,8 @@ async function triggerDownload(d, ts, tsEnabled, tsOnDownload){
   const baseUrl = `/s/${token}/download`;
   // 读取已绑定的激活码（从 localStorage）
   const code = getBoundCode();
+  const capPass = getCapPass();
+  let url = baseUrl;
   // both / on_download 模式：先确保有 token
   if(tsEnabled && tsOnDownload){
     let tk = window.__tsToken;
@@ -1106,14 +1240,11 @@ async function triggerDownload(d, ts, tsEnabled, tsOnDownload){
         box.remove();
       }catch{ box.remove(); return; }
     }
-    let url = `${baseUrl}?cf=${tk}`;
-    if(code) url += `&code=${encodeURIComponent(code)}`;
-    location.href = url;
-  } else {
-    let url = baseUrl;
-    if(code) url += `?code=${encodeURIComponent(code)}`;
-    location.href = url;
+    url += `?cf=${encodeURIComponent(tk)}`;
   }
+  if(code) url += (url.includes('?') ? '&' : '?') + 'code=' + encodeURIComponent(code);
+  if(capPass) url += (url.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(capPass);
+  location.href = url;
 }
 
 async function wireUnlock(d, ts, tsEnabled, tsOnDownload){
@@ -1126,8 +1257,9 @@ async function wireUnlock(d, ts, tsEnabled, tsOnDownload){
       input.focus();
       return;
     }
-    // 读取已绑定的激活码（从 localStorage）
+    // 读取已绑定的激活码（从 localStorage）与图形验证凭证
     const code = getBoundCode();
+    const capPass = getCapPass();
     btn.style.pointerEvents = 'none'; btn.style.opacity = '.6';
     err.textContent = '';
     // both 模式：需要 Turnstile token
@@ -1149,12 +1281,14 @@ async function wireUnlock(d, ts, tsEnabled, tsOnDownload){
     try{
       const body = { password: pass };
       if(turnstileToken) body.turnstile = turnstileToken;
+      if(capPass) body.pass = capPass;
       const r = await fetch(`/s/${token}/verify`, { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body) });
       let res = {};
       try{ res = await r.json(); }catch{}
       if(r.ok && res.url){
+        let dlUrl = res.url;
         // on_download 模式需要 cf 参数
-        if(tsEnabled && tsOnDownload && !res.url.includes('cf=')){
+        if(tsEnabled && tsOnDownload && !dlUrl.includes('cf=')){
           let tk = window.__tsToken;
           if(!tk){
             const box = document.createElement('div');
@@ -1164,17 +1298,14 @@ async function wireUnlock(d, ts, tsEnabled, tsOnDownload){
             window.__tsToken = tk;
             box.innerHTML = `<div class="ts-passed">${esc(t('turnstilePass'))}</div>`;
           }
-          const sep = res.url.includes('?') ? '&' : '?';
-          let dlUrl = res.url + sep + 'cf=' + tk;
-          if(code){ const s2 = dlUrl.includes('?') ? '&' : '?'; dlUrl += s2 + 'code=' + encodeURIComponent(code); }
-          location.href = dlUrl;
-        } else {
-          let dlUrl = res.url;
-          if(code){ const s2 = dlUrl.includes('?') ? '&' : '?'; dlUrl += s2 + 'code=' + encodeURIComponent(code); }
-          location.href = dlUrl;
+          dlUrl += (dlUrl.includes('?') ? '&' : '?') + 'cf=' + encodeURIComponent(tk);
         }
+        if(capPass) dlUrl += (dlUrl.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(capPass);
+        if(code) dlUrl += (dlUrl.includes('?') ? '&' : '?') + 'code=' + encodeURIComponent(code);
+        location.href = dlUrl;
         return;
       }
+      if(res.error === 'captcha_required'){ setCapPass(''); boot(); return; }
       err.textContent = t(res.error === 'too_many_attempts' ? 'tooManyAttempts' : 'wrongPassword');
       $('#pw-box').classList.remove('shake'); void $('#pw-box').offsetWidth; $('#pw-box').classList.add('shake');
       input.select();

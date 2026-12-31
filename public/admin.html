@@ -62,6 +62,24 @@
   --btn-danger-color: #ffb3ae;
   --radius: 18px;
   --blue: #0a84ff;
+
+  /* 状态徽章 */
+  --tag-active-bg: rgba(52,211,153,.2);
+  --tag-active-fg: #6ee7b7;
+  --tag-warn-bg: rgba(255,159,10,.2);
+  --tag-warn-fg: #fcd34d;
+  --tag-danger-bg: rgba(255,69,58,.2);
+  --tag-danger-fg: #ffb3ae;
+
+  /* 语义文字色 */
+  --c-ok: #6ee7b7;
+  --c-warn: #fcd34d;
+  --c-danger: #fda293;
+  --c-info: #a5b4fc;
+  --c-link: #60a5fa;
+  --c-muted: #9aa4b2;
+  --code-bg: rgba(0,0,0,.3);
+  --code-fg: #fde68a;
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -118,6 +136,24 @@
   --btn-danger-bg-active: rgba(255,59,48,.2);
   --btn-danger-border: rgba(255,59,48,.22);
   --btn-danger-color: #d70015;
+
+  /* 状态徽章 */
+  --tag-active-bg: rgba(16,185,129,.16);
+  --tag-active-fg: #047857;
+  --tag-warn-bg: rgba(245,158,11,.18);
+  --tag-warn-fg: #92400e;
+  --tag-danger-bg: rgba(239,68,68,.14);
+  --tag-danger-fg: #b91c1c;
+
+  /* 语义文字色 */
+  --c-ok: #047857;
+  --c-warn: #92400e;
+  --c-danger: #b91c1c;
+  --c-info: #4338ca;
+  --c-link: #2563eb;
+  --c-muted: #6b7280;
+  --code-bg: #1c1c1f;
+  --code-fg: #fde68a;
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -175,6 +211,24 @@
   --btn-danger-border: rgba(255,59,48,.22);
   --btn-danger-color: #d70015;
   --radius: 24px;
+
+  /* 状态徽章 */
+  --tag-active-bg: rgba(16,185,129,.16);
+  --tag-active-fg: #047857;
+  --tag-warn-bg: rgba(245,158,11,.18);
+  --tag-warn-fg: #92400e;
+  --tag-danger-bg: rgba(239,68,68,.14);
+  --tag-danger-fg: #b91c1c;
+
+  /* 语义文字色 */
+  --c-ok: #047857;
+  --c-warn: #92400e;
+  --c-danger: #b91c1c;
+  --c-info: #4338ca;
+  --c-link: #2563eb;
+  --c-muted: #6b7280;
+  --code-bg: #1c1c1f;
+  --code-fg: #fde68a;
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -228,6 +282,24 @@
   --btn-danger-bg-active: rgba(255,69,58,.36);
   --btn-danger-border: rgba(255,69,58,.4);
   --btn-danger-color: #ffb3ae;
+
+  /* 状态徽章 */
+  --tag-active-bg: rgba(52,211,153,.2);
+  --tag-active-fg: #6ee7b7;
+  --tag-warn-bg: rgba(255,159,10,.2);
+  --tag-warn-fg: #fcd34d;
+  --tag-danger-bg: rgba(255,69,58,.2);
+  --tag-danger-fg: #ffb3ae;
+
+  /* 语义文字色 */
+  --c-ok: #6ee7b7;
+  --c-warn: #fcd34d;
+  --c-danger: #fda293;
+  --c-info: #a5b4fc;
+  --c-link: #60a5fa;
+  --c-muted: #9aa4b2;
+  --code-bg: rgba(0,0,0,.3);
+  --code-fg: #fde68a;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -600,10 +672,10 @@ body {
 
 /* ── 状态徽章 ─────────────────────────── */
 .tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 9px; font-size: 11.5px; font-weight: 650; }
-.tag.active { background: rgba(52,211,153,.16); color: #6ee7b7; }
-.tag.expired { background: rgba(255,159,10,.16); color: #fcd34d; }
-.tag.revoked { background: rgba(255,69,58,.16); color: #fda293; }
-.tag.maxed { background: rgba(255,159,10,.16); color: #fcd34d; }
+.tag.active { background: var(--tag-active-bg); color: var(--tag-active-fg); }
+.tag.expired { background: var(--tag-warn-bg); color: var(--tag-warn-fg); }
+.tag.revoked { background: var(--tag-danger-bg); color: var(--tag-danger-fg); }
+.tag.maxed { background: var(--tag-warn-bg); color: var(--tag-warn-fg); }
 .tag i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
 /* ── 警示横幅 ─────────────────────────── */
@@ -626,7 +698,7 @@ body {
   transition: border .2s, background .2s; }
 .login-card input:focus { border-color: rgba(10,132,255,.75); background: var(--sf-input-focus); }
 .login-card .btn { width: 100%; margin-top: 14px; padding: 15px; font-size: 16px; border-radius: 18px; }
-.login-card .err { margin-top: 12px; font-size: 13px; color: #fda293; min-height: 18px; }
+.login-card .err { margin-top: 12px; font-size: 13px; color: var(--c-danger); min-height: 18px; }
 .login-card .lang-row { margin-top: 18px; }
 .shake { animation: shake .4s; }
 @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-9px)} 40%,80%{transform:translateX(9px)} }
@@ -698,6 +770,7 @@ const I18N = {
     maxDownloadsLabel: '下载次数上限（留空或 0 = 不限）', unlimitedPlaceholder: '不限',
     maxTip: '达到上限后链接自动失效。单 IP 重复下载限制由「设置」统一控制。',
     previewEnabled: '开启在线预览', previewEnabledD: '关闭后分享页不再显示「在线预览」按钮，所有预览接口同步禁用。',
+    captchaEnabled: '分享页图形验证', captchaEnabledD: '开启后访客打开分享页需先完成图形验证码，才可下载、解锁或预览。不依赖外部服务。',
     previewLimit: '在线预览月度总额度', previewLimitD: '全站所有分享共用的月度预览总次数（默认 4），用完即停止预览、下个月自动重置。设为 0 表示不限制。本月已用 {used} 次。',
     showQr: '二维码', qrTitle: '扫码打开', qrHint: '用手机相机扫描二维码即可打开此链接', qrLoading: '生成中…', qrFail: '二维码生成失败',
     generate: '生成链接', shareCreated: '分享链接已创建 ✨', shareCreatedSub: '复制下面的链接发给需要的人',
@@ -1157,6 +1230,7 @@ const I18N = {
     maxDownloadsLabel: 'Max downloads (empty or 0 = unlimited)', unlimitedPlaceholder: 'Unlimited',
     maxTip: 'The link expires when the cap is reached. Per-IP duplicate limits are controlled in Settings.',
     previewEnabled: 'Enable online preview', previewEnabledD: 'When off, the "Preview" button is hidden on share pages and all preview endpoints are disabled.',
+    captchaEnabled: 'Share page image captcha', captchaEnabledD: 'When on, visitors must complete an image captcha on the share page before downloading, unlocking or previewing. No external service required.',
     previewLimit: 'Monthly preview quota', previewLimitD: 'Monthly total online previews shared by all shares (default 4). Preview stops once exhausted and auto-resets next month. Set 0 for unlimited. Used this month: {used}.',
     showQr: 'QR Code', qrTitle: 'Scan to open', qrHint: 'Scan the QR code with your phone camera to open this link', qrLoading: 'Generating…', qrFail: 'Failed to generate QR code',
     generate: 'Generate Link', shareCreated: 'Share link created ✨', shareCreatedSub: 'Copy the link below and share it',
@@ -2508,7 +2582,7 @@ async function loadFiles(){
             <td class="num">${fmtTime(f.uploaded_at)}</td>
             <td><div class="actions-cell">
               <button class="btn sm primary" data-share="${f.id}">${esc(t('createShare'))}</button>
-              <button class="btn sm" data-direct="${f.id}" style="background:rgba(250,204,21,0.15);border-color:rgba(250,204,21,0.35);color:#16a34a">${esc(t('createDirect'))}</button>
+              <button class="btn sm" data-direct="${f.id}" style="background:rgba(250,204,21,0.15);border-color:rgba(250,204,21,0.35);color:var(--c-ok)">${esc(t('createDirect'))}</button>
               <button class="btn sm danger" data-del="${f.id}" data-name="${esc(f.name)}">${esc(t('del'))}</button>
             </div></td>
           </tr>`).join('')}
@@ -2722,7 +2796,7 @@ function openShareModal(fileId){
         <div class="sub">${esc(t('shareCreatedSub'))}</div>
         <div style="display:flex;flex-direction:column;gap:14px">
           <div>
-            <div style="font-size:12px;color:rgba(255,255,255,.5);margin-bottom:6px">${esc(t('sharePageLink'))}</div>
+            <div style="font-size:12px;color:var(--text-2);margin-bottom:6px">${esc(t('sharePageLink'))}</div>
             <div class="link-box">
               <input readonly value="${esc(url)}" onclick="this.select()">
               <button class="btn primary" data-copy="${esc(url)}">${esc(t('copy'))}</button>
@@ -2791,7 +2865,7 @@ function openDirectModal(fileId){
         <div class="sub">${esc(t('directCreatedSub'))}</div>
         <div style="display:flex;flex-direction:column;gap:14px">
           <div>
-            <div style="font-size:12px;color:rgba(255,255,255,.5);margin-bottom:6px">${esc(t('directUrlLabel'))}</div>
+            <div style="font-size:12px;color:var(--text-2);margin-bottom:6px">${esc(t('directUrlLabel'))}</div>
             <div class="link-box">
               <input readonly value="${esc(url)}" onclick="this.select()">
               <button class="btn primary" data-copy="${esc(url)}">${esc(t('copy'))}</button>
@@ -2982,7 +3056,7 @@ async function loadShares(){
           const pw = s.has_password ? (s.password_plain || '') : null;
           return `
           <tr>
-            <td class="name-cell" title="${esc(s.file_name)}">${ficon(s.file_name)} ${esc(s.file_name)}${s.download_name && s.download_name !== s.file_name ? `<div style="font-size:11px;color:#6ee7b7;margin-top:2px">↳ ${esc(s.download_name)}</div>` : ''}</td>
+            <td class="name-cell" title="${esc(s.file_name)}">${ficon(s.file_name)} ${esc(s.file_name)}${s.download_name && s.download_name !== s.file_name ? `<div style="font-size:11px;color:var(--tag-active-fg);margin-top:2px">↳ ${esc(s.download_name)}</div>` : ''}</td>
             <td class="mono"><div class="cell-btns">${s.has_password ? '🔒' : ''}<button class="btn sm" data-csl="${location.origin}/s/${s.id}">${esc(t('copy'))}</button></div></td>
             <td class="mono">${pw ? `<div class="cell-btns">
               <button class="btn sm" data-cpw="${esc(pw)}" title="${esc(t('copyPassword'))}">${esc(t('copy'))}</button>
@@ -3084,13 +3158,13 @@ async function loadErrorLogs(){
   const params = `page=${errPage}&per_page=20&q=${encodeURIComponent(errQuery)}&source=${encodeURIComponent(errSource)}`;
   const d = await api(`/api/admin/errors?${params}`);
   const srcMeta = {
-    frontend: { label: t('errSourceFrontend'), color: '#60a5fa' },
-    backend:  { label: t('errSourceBackend'),  color: '#f472b6' },
-    api:      { label: t('errSourceApi'),      color: '#fbbf24' },
+    frontend: { label: t('errSourceFrontend'), color: 'var(--c-link)' },
+    backend:  { label: t('errSourceBackend'),  color: 'var(--c-info)' },
+    api:      { label: t('errSourceApi'),      color: 'var(--c-warn)' },
   };
   const srcTag = s => {
-    const m = srcMeta[s] || { label: s || '—', color: '#94a3b8' };
-    return `<span class="tag" style="background:${m.color}22;color:${m.color};border:1px solid ${m.color}66"><i></i>${esc(m.label)}</span>`;
+    const m = srcMeta[s] || { label: s || '—', color: 'var(--c-muted)' };
+    return `<span class="tag" style="background:color-mix(in srgb, ${m.color} 13%, transparent);color:${m.color};border:1px solid color-mix(in srgb, ${m.color} 40%, transparent)"><i></i>${esc(m.label)}</span>`;
   };
   const selStyle = "padding:8px 12px;border-radius:12px;font-size:13px;font-family:inherit;color:var(--text);background:var(--sf-input);border:1px solid var(--stroke-strong);outline:none";
   $('#view').innerHTML = `
@@ -3189,7 +3263,7 @@ async function loadDirectLinks(){
         </tr></thead>
         <tbody>${direct_links.map(d => `
           <tr>
-            <td class="name-cell" title="${esc(d.file_name)}">${ficon(d.file_name)} ${esc(d.file_name)}${d.download_name && d.download_name !== d.file_name ? `<div style="font-size:11px;color:#6ee7b7;margin-top:2px">↳ ${esc(d.download_name)}</div>` : ''}</td>
+            <td class="name-cell" title="${esc(d.file_name)}">${ficon(d.file_name)} ${esc(d.file_name)}${d.download_name && d.download_name !== d.file_name ? `<div style="font-size:11px;color:var(--tag-active-fg);margin-top:2px">↳ ${esc(d.download_name)}</div>` : ''}</td>
             <td class="mono"><div class="cell-btns">
               <button class="btn sm" data-cdl="${location.origin}/d/${d.id}">${esc(t('copy'))}</button>
             </div></td>
@@ -3320,7 +3394,7 @@ async function loadSecurity(){
             <td>${esc(l.country || '—')}</td>
             <td>${esc(l.browser)}</td>
             <td>${esc(l.os)}</td>
-            <td>${l.result === 'success' ? '<span style="color:#6ee7b7">✓ ' + esc(t('resultSuccess')) + '</span>' : '<span style="color:#fda293">✗ ' + esc(t('resultFail')) + '</span>'}</td>
+            <td>${l.result === 'success' ? '<span style="color:var(--c-ok)">✓ ' + esc(t('resultSuccess')) + '</span>' : '<span style="color:var(--c-danger)">✗ ' + esc(t('resultFail')) + '</span>'}</td>
             <td class="name-cell" title="${esc(reasonText)}">${esc(reasonText)}</td>
             <td class="num">${fmtTime(l.created_at)}</td>
           </tr>`;
@@ -3389,7 +3463,7 @@ function renderLoginMethodCard(p){
       </div>
       ${p.bound
         ? `<span class="tag active"><i></i>${esc(t('lmBoundAs'))} @${esc(p.login || '')}</span>`
-        : `<span class="tag" style="background:var(--sf-input);color:#a5b4fc"><i></i>${esc(t('lmNotBound'))}</span>`}
+        : `<span class="tag" style="background:var(--sf-input);color:var(--c-info)"><i></i>${esc(t('lmNotBound'))}</span>`}
     </div>
 
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--stroke);flex-wrap:wrap;margin-top:8px">
@@ -3401,7 +3475,7 @@ function renderLoginMethodCard(p){
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--stroke);flex-wrap:wrap">
       <div class="info" style="flex:1;min-width:120px">
         <div class="t" style="font-size:14px;font-weight:600">${esc(t('lmClientSecret'))}</div>
-        <div class="d" style="margin-top:3px;font-size:12.5px">${p.secret_configured ? '<span style="color:#16a34a">✓ ' + esc(t('lmSecretConfigured')) + '</span>' : '<span style="color:#d97706">⚠ ' + esc(t('lmSecretNotConfigured')) + '</span>'}</div>
+        <div class="d" style="margin-top:3px;font-size:12.5px">${p.secret_configured ? '<span style="color:var(--c-ok)">✓ ' + esc(t('lmSecretConfigured')) + '</span>' : '<span style="color:var(--c-warn)">⚠ ' + esc(t('lmSecretNotConfigured')) + '</span>'}</div>
       </div>
       <input type="password" data-f="client-secret" value="" placeholder="${esc(t('lmClientSecretPh'))}"
         style="width:320px;max-width:100%;padding:9px 14px;border-radius:12px;background:var(--sf-input);border:1px solid var(--stroke-strong);color:var(--text);font-size:14px;font-family:ui-monospace,'SF Mono',monospace;outline:none">
@@ -3815,23 +3889,23 @@ async function loadCodes(){
 
       <!-- 用量概览 -->
       <div class="stats-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:18px">
-        <div class="stat-box" style="background:rgba(255,255,255,.06);border-radius:14px;padding:14px;border:1px solid var(--stroke)">
+        <div class="stat-box" style="background:var(--sf-soft);border-radius:14px;padding:14px;border:1px solid var(--stroke)">
           <div style="color:var(--text-3);font-size:12px">${esc(t('codesColCode'))} / Total</div>
           <div style="font-size:22px;font-weight:700;margin-top:4px">${totalCodes}</div>
         </div>
-        <div class="stat-box" style="background:rgba(255,255,255,.06);border-radius:14px;padding:14px;border:1px solid var(--stroke)">
+        <div class="stat-box" style="background:var(--sf-soft);border-radius:14px;padding:14px;border:1px solid var(--stroke)">
           <div style="color:var(--text-3);font-size:12px">${esc(t('codesStatusUnused'))}</div>
-          <div style="font-size:22px;font-weight:700;margin-top:4px;color:#34d399">${sum.unused||0}</div>
+          <div style="font-size:22px;font-weight:700;margin-top:4px;color:var(--c-ok)">${sum.unused||0}</div>
         </div>
-        <div class="stat-box" style="background:rgba(255,255,255,.06);border-radius:14px;padding:14px;border:1px solid var(--stroke)">
+        <div class="stat-box" style="background:var(--sf-soft);border-radius:14px;padding:14px;border:1px solid var(--stroke)">
           <div style="color:var(--text-3);font-size:12px">${esc(t('codesStatusActive'))}</div>
-          <div style="font-size:22px;font-weight:700;margin-top:4px;color:#60a5fa">${sum.active||0}</div>
+          <div style="font-size:22px;font-weight:700;margin-top:4px;color:var(--c-link)">${sum.active||0}</div>
         </div>
-        <div class="stat-box" style="background:rgba(255,255,255,.06);border-radius:14px;padding:14px;border:1px solid var(--stroke)">
+        <div class="stat-box" style="background:var(--sf-soft);border-radius:14px;padding:14px;border:1px solid var(--stroke)">
           <div style="color:var(--text-3);font-size:12px">${esc(t('codesColTraffic'))}</div>
           <div style="font-size:18px;font-weight:700;margin-top:4px">${usedTrafficGB} / ${totalTrafficGB} GB</div>
           <div style="margin-top:6px;height:4px;background:var(--track-bg);border-radius:2px;overflow:hidden">
-            <div style="height:100%;width:${trafficPct}%;background:linear-gradient(90deg,#34d399,#60a5fa);border-radius:2px"></div>
+            <div style="height:100%;width:${trafficPct}%;background:linear-gradient(90deg,var(--c-ok),var(--c-link));border-radius:2px"></div>
           </div>
         </div>
       </div>
@@ -3918,7 +3992,7 @@ async function loadCodes(){
       const preview = r.codes || [];
       $('#cg-preview').innerHTML = `
         <div style="color:var(--text-3);font-size:12px;margin-bottom:6px">${esc(t('codesGeneratedPreview'))}</div>
-        <div style="background:rgba(0,0,0,.3);border-radius:12px;padding:12px;font-family:ui-monospace,'SF Mono',monospace;font-size:12px;color:#fde68a;line-height:1.7;max-height:200px;overflow:auto">
+        <div style="background:var(--code-bg);border-radius:12px;padding:12px;font-family:ui-monospace,'SF Mono',monospace;font-size:12px;color:var(--code-fg);line-height:1.7;max-height:200px;overflow:auto">
           ${preview.map(c => `<div>${esc(c)}</div>`).join('')}
         </div>
       `;
@@ -3983,7 +4057,7 @@ async function loadCodesList(){
       return;
     }
     const statusLabel = { unused: t('codesStatusUnused'), active: t('codesStatusActive'), expired: t('codesStatusExpired'), exhausted: t('codesStatusExhausted'), revoked: t('codesStatusRevoked') };
-    const statusColor = { unused: '#9aa4b2', active: '#60a5fa', expired: '#fbbf24', exhausted: '#f87171', revoked: '#a3a3a3' };
+    const statusColor = { unused: 'var(--c-muted)', active: 'var(--c-link)', expired: 'var(--c-warn)', exhausted: 'var(--c-danger)', revoked: 'var(--c-muted)' };
     $('#codes-table').innerHTML = `
       <div style="overflow-x:auto">
       <table class="admin-table" style="width:100%;border-collapse:separate;border-spacing:0;font-size:13px">
@@ -4003,15 +4077,15 @@ async function loadCodesList(){
             const trafficGB = r.traffic_bytes > 0 ? (r.traffic_bytes / 1024 / 1024 / 1024).toFixed(2) + ' GB' : (r.days_valid > 0 ? t('codesUnlimited') : t('codesRemainingInfinite'));
             const usedGB = r.used_bytes > 0 ? (r.used_bytes / 1024 / 1024 / 1024).toFixed(2) + ' GB' : '0';
             const pct = r.pct || 0;
-            return `<tr style="border-bottom:1px solid rgba(255,255,255,.06)">
-              <td style="padding:10px 8px;font-family:ui-monospace,'SF Mono',monospace;color:#fde68a">${esc(r.code)}</td>
+            return `<tr style="border-bottom:1px solid var(--tbl-row-border)">
+              <td style="padding:10px 8px;font-family:ui-monospace,'SF Mono',monospace;color:var(--c-warn)">${esc(r.code)}</td>
               <td style="padding:10px 8px;color:var(--text-2)">${esc(r.plan_id||'—')}</td>
               <td style="padding:10px 8px;color:var(--text-2)">${esc(r.batch_id||'—')}</td>
               <td style="padding:10px 8px">
                 <div>${usedGB} / ${trafficGB}</div>
-                ${r.traffic_bytes > 0 ? `<div style="margin-top:4px;height:3px;background:var(--track-bg);border-radius:2px;overflow:hidden"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#34d399,#60a5fa);border-radius:2px"></div></div>` : ''}
+                ${r.traffic_bytes > 0 ? `<div style="margin-top:4px;height:3px;background:var(--track-bg);border-radius:2px;overflow:hidden"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--c-ok),var(--c-link));border-radius:2px"></div></div>` : ''}
               </td>
-              <td style="padding:10px 8px"><span style="color:${statusColor[r.status]||'#fff'}">${esc(statusLabel[r.status]||r.status)}</span></td>
+              <td style="padding:10px 8px"><span style="color:${statusColor[r.status]||'var(--text)'}">${esc(statusLabel[r.status]||r.status)}</span></td>
               <td style="padding:10px 8px;color:var(--text-2)">${fmtTime(r.activated_at)}</td>
               <td style="padding:10px 8px">
                 <button class="btn sm" data-query="${esc(r.code)}">${esc(t('codesQueryRemainBtn'))}</button>
@@ -4072,7 +4146,7 @@ async function loadWebDAV(){
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:18px">
         <div style="background:var(--sf-soft);border-radius:14px;padding:14px;border:1px solid var(--stroke)">
           <div style="color:var(--text-3);font-size:12px">${esc(t('webdavEnable'))}</div>
-          <div style="font-size:18px;font-weight:600;margin-top:4px;color:${s.webdav_enabled ? '#16a34a' : '#9ca3af'}">${s.webdav_enabled ? (LANG==='zh'?'已启用':'Enabled') : (LANG==='zh'?'未启用':'Disabled')}</div>
+          <div style="font-size:18px;font-weight:600;margin-top:4px;color:${s.webdav_enabled ? 'var(--c-ok)' : 'var(--c-muted)'}">${s.webdav_enabled ? (LANG==='zh'?'已启用':'Enabled') : (LANG==='zh'?'未启用':'Disabled')}</div>
         </div>
         <div style="background:var(--sf-soft);border-radius:14px;padding:14px;border:1px solid var(--stroke)">
           <div style="color:var(--text-3);font-size:12px">${esc(t('webdavUsername'))}</div>
@@ -4080,7 +4154,7 @@ async function loadWebDAV(){
         </div>
         <div style="background:var(--sf-soft);border-radius:14px;padding:14px;border:1px solid var(--stroke)">
           <div style="color:var(--text-3);font-size:12px">${esc(t('webdavPassword'))}</div>
-          <div style="font-size:18px;font-weight:600;margin-top:4px;color:${s.webdav_password_configured ? '#16a34a' : '#d97706'}">${s.webdav_password_configured ? '✓ ' + esc(t('webdavPasswordSet')) : '⚠ ' + esc(t('webdavPasswordUnset'))}</div>
+          <div style="font-size:18px;font-weight:600;margin-top:4px;color:${s.webdav_password_configured ? 'var(--c-ok)' : 'var(--c-warn)'}">${s.webdav_password_configured ? '✓ ' + esc(t('webdavPasswordSet')) : '⚠ ' + esc(t('webdavPasswordUnset'))}</div>
         </div>
         <div style="background:var(--sf-soft);border-radius:14px;padding:14px;border:1px solid var(--stroke)">
           <div style="color:var(--text-3);font-size:12px">${esc(t('webdavRootPath'))}</div>
@@ -4115,7 +4189,7 @@ async function loadWebDAV(){
       <div class="row" style="padding:14px 0;border:none;border-bottom:1px solid var(--stroke);display:flex;align-items:center;justify-content:space-between;gap:12px">
         <div class="info" style="flex:1;min-width:0">
           <div class="t" style="font-size:14.5px;font-weight:600">${esc(t('webdavPassword'))}</div>
-          <div class="d" style="margin-top:3px;font-size:12.5px;color:var(--text-3);line-height:1.5">${s.webdav_password_configured ? '<span style="color:#16a34a">✓ '+esc(t('webdavPasswordSet'))+'</span>' : '<span style="color:#d97706">⚠ '+esc(t('webdavPasswordUnset'))+'</span>'}</div>
+          <div class="d" style="margin-top:3px;font-size:12.5px;color:var(--text-3);line-height:1.5">${s.webdav_password_configured ? '<span style="color:var(--c-ok)">✓ '+esc(t('webdavPasswordSet'))+'</span>' : '<span style="color:var(--c-warn)">⚠ '+esc(t('webdavPasswordUnset'))+'</span>'}</div>
         </div>
         <input type="password" id="wd-password" value="" placeholder="${esc(t('webdavPasswordPh'))}" style="width:220px;padding:9px 14px;border-radius:12px;background:var(--sf-input);border:1px solid var(--stroke-strong);color:var(--text);font-size:14px;font-family:ui-monospace,'SF Mono',monospace;outline:none">
       </div>
@@ -4401,6 +4475,12 @@ async function loadSettings(){
     </div>
     <div class="glass group">
       <div class="row">
+        <div class="info"><div class="t">🧩 ${esc(t('captchaEnabled'))}</div><div class="d">${esc(t('captchaEnabledD'))}</div></div>
+        <label class="switch"><input type="checkbox" id="st-captcha-enabled" ${s.captcha_enabled ? 'checked' : ''}><span class="track"><span class="thumb"></span></span></label>
+      </div>
+    </div>
+    <div class="glass group">
+      <div class="row">
         <div class="info"><div class="t">🔁 ${esc(t('perIp'))}</div>
         <div class="d">${esc(t('perIpD'))}</div></div>
         <input type="number" id="st-perip" min="0" value="${s.max_downloads_per_ip}">
@@ -4433,7 +4513,7 @@ async function loadSettings(){
         <div class="info" style="margin-bottom:4px"><div class="t">🔒 ${esc(t('ipWhitelist'))}</div><div class="d">${esc(t('ipWhitelistD'))}</div></div>
         <textarea id="st-adminips" rows="3" style="width:100%;padding:10px 12px;border-radius:12px;font-size:13px;color:var(--text);background:var(--sf-input);border:1px solid var(--stroke-strong);outline:none;font-family:ui-monospace,'SF Mono',monospace;resize:vertical" placeholder="${esc(t('ipWhitelistPh'))}">${esc(s.admin_ips ?? '')}</textarea>
         <div class="tip" style="margin-top:4px;line-height:1.7">
-          <div>${s.admin_ips ? `<span style="color:#16a34a">${esc(t('ipWhitelistOn'))}</span>` : `<span style="color:#d97706">${esc(t('ipWhitelistOff'))}</span>`}</div>
+          <div>${s.admin_ips ? `<span style="color:var(--c-ok)">${esc(t('ipWhitelistOn'))}</span>` : `<span style="color:var(--c-warn)">${esc(t('ipWhitelistOff'))}</span>`}</div>
           <div>${esc(t('ipWhitelistHint'))}</div>
         </div>
       </div>
@@ -4473,7 +4553,7 @@ async function loadSettings(){
       </div>
       <div class="row" style="flex-direction:column;align-items:stretch;gap:10px">
         <div style="font-size:12.5px;color:var(--text-3);line-height:1.7">
-          ${s.password_set ? `<span style="color:#6ee7b7">${esc(t('pwStatusPanel'))}</span>` : `<span style="color:#a5b4fc">${esc(t('pwStatusEnv'))}</span>`}
+          ${s.password_set ? `<span style="color:var(--c-ok)">${esc(t('pwStatusPanel'))}</span>` : `<span style="color:var(--c-info)">${esc(t('pwStatusEnv'))}</span>`}
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <input type="password" id="pw-current" autocomplete="current-password" placeholder="${esc(t('pwCurrent'))}：${esc(s.password_set ? t('pwCurrentPhPanel') : t('pwCurrentPhEnv'))}" style="flex:1;min-width:200px;padding:9px 14px;border-radius:12px;background:var(--sf-input);border:1px solid var(--stroke-strong);color:var(--text);font-size:14px;font-family:inherit;outline:none">
@@ -4486,7 +4566,7 @@ async function loadSettings(){
     <!-- 2FA 组 -->
     <div class="glass group">
       <div class="row">
-        <div class="info"><div class="t">🛡️ ${esc(t('twofa'))} ${twofaStatus.enabled ? `<span class="tag active" style="margin-left:6px"><i></i>${esc(t('twofaStatusOn'))}</span>` : `<span class="tag" style="margin-left:6px;background:var(--sf-input);color:#a5b4fc"><i></i>${esc(t('twofaStatusOff'))}</span>`}</div>
+        <div class="info"><div class="t">🛡️ ${esc(t('twofa'))} ${twofaStatus.enabled ? `<span class="tag active" style="margin-left:6px"><i></i>${esc(t('twofaStatusOn'))}</span>` : `<span class="tag" style="margin-left:6px;background:var(--sf-input);color:var(--c-info)"><i></i>${esc(t('twofaStatusOff'))}</span>`}</div>
         <div class="d">${esc(t('twofaD'))}</div></div>
         <label class="switch" id="twofa-switch" style="${twofaStatus.enabled ? '' : 'opacity:.5;pointer-events:none'}">
           <input type="checkbox" ${twofaStatus.enabled ? 'checked' : ''} disabled>
@@ -4495,7 +4575,7 @@ async function loadSettings(){
       </div>
       <div class="row" style="flex-direction:column;align-items:flex-start">
         <div style="font-size:12.5px;color:var(--text-3);line-height:1.7">
-          ${twofaStatus.cloudflare_recovery ? `<span style="color:#6ee7b7">${esc(t('twofaHasCloudflareRecovery'))}</span>` : `<span>${esc(t('twofaNoCloudflareRecovery'))}</span>`}
+          ${twofaStatus.cloudflare_recovery ? `<span style="color:var(--c-ok)">${esc(t('twofaHasCloudflareRecovery'))}</span>` : `<span>${esc(t('twofaNoCloudflareRecovery'))}</span>`}
           ${twofaStatus.enabled ? ` · ${esc(t('twofaRecoveryRemaining',{n:twofaStatus.recovery_remaining}))}` : ''}
         </div>
       </div>
@@ -4515,10 +4595,10 @@ async function loadSettings(){
           <div class="d" style="font-size:12px;line-height:1.6">
             <div>${esc(t('tsGroupD'))}</div>
             <div style="margin-top:6px">
-              <span style="color:${s.turnstile_mode==='off'?'#a5b4fc':'#6ee7b7'}">${esc(t('tsMode'))}: ${s.turnstile_mode}</span>
+              <span style="color:${s.turnstile_mode==='off'?'var(--c-info)':'var(--c-ok)'}">${esc(t('tsMode'))}: ${s.turnstile_mode}</span>
               · <span>${esc(t('tsThreshold'))}: ${s.turnstile_threshold ?? 5}</span>
-              · ${s.cloudflare_turnstile_secret ? `<span style="color:#6ee7b7">✓ ${esc(t('tsSecretOk'))}</span>` : `<span style="color:#fda293">⚠ ${esc(t('tsSecretMissing'))}</span>`}
-              · ${s.cloudflare_turnstile_sitekey ? `<span style="color:#6ee7b7">✓ Sitekey Cloudflare</span>` : (s.turnstile_sitekey_override ? `<span style="color:var(--blue)">✓ Sitekey Override</span>` : `<span style="color:#fde68a">⚠ Sitekey Missing</span>`)}
+              · ${s.cloudflare_turnstile_secret ? `<span style="color:var(--c-ok)">✓ ${esc(t('tsSecretOk'))}</span>` : `<span style="color:var(--c-danger)">⚠ ${esc(t('tsSecretMissing'))}</span>`}
+              · ${s.cloudflare_turnstile_sitekey ? `<span style="color:var(--c-ok)">✓ Sitekey Cloudflare</span>` : (s.turnstile_sitekey_override ? `<span style="color:var(--blue)">✓ Sitekey Override</span>` : `<span style="color:var(--c-warn)">⚠ Sitekey Missing</span>`)}
             </div>
           </div>
         </div>
@@ -4537,9 +4617,9 @@ async function loadSettings(){
             <div style="margin-top:6px">
               ${s.oauth_enabled
                 ? (s.oauth_has_enabled_providers
-                    ? `<span style="color:#6ee7b7">✓ ${esc(t('oauthEnabledN',{n:s.oauth_providers?.length||0}))}</span>`
-                    : `<span style="color:#fda293">⚠ ${esc(t('oauthNoEnabled'))}</span>`)
-                : `<span style="color:#a5b4fc">${esc(t('oauthDisabled'))}</span>`}
+                    ? `<span style="color:var(--c-ok)">✓ ${esc(t('oauthEnabledN',{n:s.oauth_providers?.length||0}))}</span>`
+                    : `<span style="color:var(--c-danger)">⚠ ${esc(t('oauthNoEnabled'))}</span>`)
+                : `<span style="color:var(--c-info)">${esc(t('oauthDisabled'))}</span>`}
             </div>
           </div>
         </div>
@@ -4548,14 +4628,14 @@ async function loadSettings(){
       <!-- Provider 卡片列表 -->
       <div id="oauth-providers-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:6px 18px 0">
         ${(s.oauth_providers && s.oauth_providers.length) ? s.oauth_providers.map(p => `
-          <div class="oauth-provider-card" data-oauth-id="${esc(p.id)}" style="padding:14px;border-radius:14px;background:var(--sf-soft);border:1px solid ${p.enabled ? 'rgba(110,231,183,.45)' : 'var(--stroke)'}">
+          <div class="oauth-provider-card" data-oauth-id="${esc(p.id)}" style="padding:14px;border-radius:14px;background:var(--sf-soft);border:1px solid ${p.enabled ? 'color-mix(in srgb, var(--c-ok) 45%, transparent)' : 'var(--stroke)'}">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
               <div style="font-weight:600;font-size:14px">${esc(p.label)} <span style="font-size:11px;color:var(--text-3);font-weight:400">${esc(p.provider_type)}</span></div>
               <span class="tag ${p.enabled?'active':''}" style="font-size:11px"><i></i>${p.enabled ? esc(t('oauthEnabled')) : esc(t('oauthDisabled'))}</span>
             </div>
             <div style="font-size:11.5px;color:var(--text-3);line-height:1.6">
               <div><b>Client ID:</b> ${esc(p.client_id || '—')}</div>
-              <div><b>Secret:</b> <span style="${p.secret_configured?'color:#6ee7b7':'color:#fda293'}">${p.secret_configured ? esc(t('oauthSecretConfigured')) : esc(t('oauthSecretNotConfigured'))}</span></div>
+              <div><b>Secret:</b> <span style="${p.secret_configured?'color:var(--c-ok)':'color:var(--c-danger)'}">${p.secret_configured ? esc(t('oauthSecretConfigured')) : esc(t('oauthSecretNotConfigured'))}</span></div>
               <div><b>Scope:</b> ${esc(p.scope || '—')}</div>
             </div>
             <div style="display:flex;gap:6px;margin-top:10px">
@@ -4584,14 +4664,14 @@ async function loadSettings(){
       </div>
       <div style="font-size:12px;line-height:1.7;margin-top:10px;padding:0 18px">
         ${(s.storage_provider||'r2')==='webdav'
-          ? `<span style="${s.storage_webdav_url && s.storage_webdav_username && s.storage_webdav_password_configured ? 'color:#6ee7b7' : 'color:#fda293'}">`
+          ? `<span style="${s.storage_webdav_url && s.storage_webdav_username && s.storage_webdav_password_configured ? 'color:var(--c-ok)' : 'color:var(--c-danger)'}">`
             + (s.storage_webdav_url && s.storage_webdav_username && s.storage_webdav_password_configured
               ? `✓ WebDAV: ${esc(s.storage_webdav_url)} · ${esc(s.storage_webdav_username)}`
               : `⚠ ${esc(t('storageBackendNotSet'))}`)
             + `</span>`
           : (s.storage_provider==='s3'
-              ? `<span style="${s.s3_endpoint && s.s3_bucket ? 'color:#6ee7b7' : 'color:#fda293'}">S3: ${esc(s.s3_endpoint||'')} / ${esc(s.s3_bucket||'')||'⚠ '+esc(t('storageBackendNotSet'))}</span>`
-              : `<span style="color:#6ee7b7">✓ ${esc(t('storageBackendR2'))}</span>`)}
+              ? `<span style="${s.s3_endpoint && s.s3_bucket ? 'color:var(--c-ok)' : 'color:var(--c-danger)'}">S3: ${esc(s.s3_endpoint||'')} / ${esc(s.s3_bucket||'')||'⚠ '+esc(t('storageBackendNotSet'))}</span>`
+              : `<span style="color:var(--c-ok)">✓ ${esc(t('storageBackendR2'))}</span>`)}
       </div>
       <div class="row" style="margin-top:10px">
         <div class="info"><div class="t">${esc(t('bigUploadTitle'))}</div><div class="d">${esc(t('bigUploadD'))}</div></div>
@@ -4610,39 +4690,39 @@ async function loadSettings(){
         </div>
         ${dbStatus ? (dbStatus.healthy
           ? `<span class="tag active"><i></i>${esc(t('dbHealthy'))}</span>`
-          : `<span class="tag" style="background:rgba(255,159,10,.16);color:#fcd34d"><i></i>${esc(t('dbNeedRepair'))}</span>`
-        ) : `<span class="tag" style="background:var(--sf-input);color:#a5b4fc"><i></i>—</span>`}
+          : `<span class="tag" style="background:var(--tag-warn-bg);color:var(--c-warn)"><i></i>${esc(t('dbNeedRepair'))}</span>`
+        ) : `<span class="tag" style="background:var(--sf-input);color:var(--c-info)"><i></i>—</span>`}
       </div>
       ${dbStatus ? `
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:8px 18px 0">
           <div style="padding:10px 14px;border-radius:12px;background:var(--sf-soft);border:1px solid var(--stroke)">
             <div style="font-size:11px;color:var(--text-3);margin-bottom:2px">${esc(t('dbTables'))}</div>
             <div style="font-size:14px;font-weight:600">${esc(t('dbTablesOk',{a:dbStatus.tables.existing.length,b:dbStatus.tables.expected.length}))}</div>
-            ${dbStatus.tables.missing.length ? `<div style="font-size:11.5px;color:#fda293;margin-top:3px">${esc(t('dbStatusMissingTables'))}: ${dbStatus.tables.missing.join(', ')}</div>` : ''}
+            ${dbStatus.tables.missing.length ? `<div style="font-size:11.5px;color:var(--c-danger);margin-top:3px">${esc(t('dbStatusMissingTables'))}: ${dbStatus.tables.missing.join(', ')}</div>` : ''}
           </div>
           <div style="padding:10px 14px;border-radius:12px;background:var(--sf-soft);border:1px solid var(--stroke)">
             <div style="font-size:11px;color:var(--text-3);margin-bottom:2px">${esc(t('dbColumns'))}</div>
-            <div style="font-size:14px;font-weight:600;color:${dbStatus.columns.length ? '#fcd34d' : '#6ee7b7'}">${dbStatus.columns.length ? esc(t('dbMissingCount',{n:dbStatus.columns.length})) : '✓'}</div>
-            ${dbStatus.columns.length ? `<div style="font-size:11.5px;color:#fda293;margin-top:3px">${dbStatus.columns.map(c=>c.table+'.'+c.column).join(', ')}</div>` : ''}
+            <div style="font-size:14px;font-weight:600;color:${dbStatus.columns.length ? 'var(--c-warn)' : 'var(--c-ok)'}">${dbStatus.columns.length ? esc(t('dbMissingCount',{n:dbStatus.columns.length})) : '✓'}</div>
+            ${dbStatus.columns.length ? `<div style="font-size:11.5px;color:var(--c-danger);margin-top:3px">${dbStatus.columns.map(c=>c.table+'.'+c.column).join(', ')}</div>` : ''}
           </div>
           <div style="padding:10px 14px;border-radius:12px;background:var(--sf-soft);border:1px solid var(--stroke)">
             <div style="font-size:11px;color:var(--text-3);margin-bottom:2px">${esc(t('dbIndexes'))}</div>
-            <div style="font-size:14px;font-weight:600;color:${dbStatus.indexes.length ? '#fcd34d' : '#6ee7b7'}">${dbStatus.indexes.length ? esc(t('dbMissingCount',{n:dbStatus.indexes.length})) : '✓'}</div>
-            ${dbStatus.indexes.length ? `<div style="font-size:11.5px;color:#fda293;margin-top:3px">${dbStatus.indexes.join(', ')}</div>` : ''}
+            <div style="font-size:14px;font-weight:600;color:${dbStatus.indexes.length ? 'var(--c-warn)' : 'var(--c-ok)'}">${dbStatus.indexes.length ? esc(t('dbMissingCount',{n:dbStatus.indexes.length})) : '✓'}</div>
+            ${dbStatus.indexes.length ? `<div style="font-size:11.5px;color:var(--c-danger);margin-top:3px">${dbStatus.indexes.join(', ')}</div>` : ''}
           </div>
           <div style="padding:10px 14px;border-radius:12px;background:var(--sf-soft);border:1px solid var(--stroke)">
             <div style="font-size:11px;color:var(--text-3);margin-bottom:2px">${esc(t('dbMigration'))}</div>
-            <div style="font-size:14px;font-weight:600;color:${dbStatus.migration.latest ? '#6ee7b7' : '#fcd34d'}">${dbStatus.migration.current} / ${dbStatus.migration.total}</div>
+            <div style="font-size:14px;font-weight:600;color:${dbStatus.migration.latest ? 'var(--c-ok)' : 'var(--c-warn)'}">${dbStatus.migration.current} / ${dbStatus.migration.total}</div>
           </div>
         </div>
         ${Object.keys(dbStatus.tableCounts).length ? `
           <details style="margin-top:10px;padding:0 18px">
             <summary style="cursor:pointer;font-size:12px;color:var(--text-3);user-select:none">${esc(t('dbTableRows'))}</summary>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
-              ${Object.entries(dbStatus.tableCounts).map(([t,c]) => `<span style="font-size:11.5px;padding:3px 9px;border-radius:8px;background:rgba(255,255,255,.07);font-family:ui-monospace,'SF Mono',monospace;color:var(--text-2)">${t}: ${c}</span>`).join('')}
+              ${Object.entries(dbStatus.tableCounts).map(([t,c]) => `<span style="font-size:11.5px;padding:3px 9px;border-radius:8px;background:var(--sf);font-family:ui-monospace,'SF Mono',monospace;color:var(--text-2)">${t}: ${c}</span>`).join('')}
             </div>
           </details>` : ''}
-      ` : `<div style="font-size:12px;color:#fda293;margin-top:8px">—</div>`}
+      ` : `<div style="font-size:12px;color:var(--c-danger);margin-top:8px">—</div>`}
       <div class="row" style="justify-content:flex-end;margin-top:10px;gap:8px">
         <button class="btn sm" id="db-refresh">${esc(t('dbStatusRefresh'))}</button>
         <button class="btn sm ${dbStatus && dbStatus.healthy ? '' : 'primary'}" id="db-repair">${esc(t('dbRepairBtn'))}</button>
@@ -4704,6 +4784,7 @@ async function loadSettings(){
       site_title: $('#st-title').value.trim(),
       traffic_limit_gb: Number($('#st-limit').value) || 0,
       preview_enabled: $('#st-preview-enabled').checked,
+      captcha_enabled: $('#st-captcha-enabled').checked,
       preview_limit: Number($('#st-preview-limit').value) || 0,
       max_downloads_per_ip: Number($('#st-perip').value) || 0,
       count_window_hours: Number($('#st-window').value) || 0,
@@ -4747,8 +4828,8 @@ async function loadSettings(){
         <input type="password" id="wd-pwd" value="" placeholder="${s.storage_webdav_password_configured ? esc(t('storageBackendPwdKeep')) : ''}" style="width:100%;padding:10px 12px;border-radius:12px;font-size:13px;color:var(--text);background:var(--sf-input);border:1px solid var(--stroke-strong);outline:none;font-family:ui-monospace,'SF Mono',monospace">
         <div class="tip" style="line-height:1.6;margin-top:4px">
           ${s.storage_webdav_password_configured
-            ? `<span style="color:#6ee7b7">✓ ${LANG==='zh'?'已设置':'Set'}</span> — ${esc(t('storageBackendPwdKeep'))}`
-            : `<span style="color:#fda293">⚠ ${LANG==='zh'?'未设置':'Not set'}</span>`}
+            ? `<span style="color:var(--c-ok)">✓ ${LANG==='zh'?'已设置':'Set'}</span> — ${esc(t('storageBackendPwdKeep'))}`
+            : `<span style="color:var(--c-danger)">⚠ ${LANG==='zh'?'未设置':'Not set'}</span>`}
         </div>
       </div>
       <div class="field" style="margin-top:4px">
@@ -4767,7 +4848,7 @@ async function loadSettings(){
       const user = $('#wd-user').value.trim();
       const pwd = $('#wd-pwd').value.trim();
       const result = $('#wd-test-result');
-      if (!url || !user) { result.textContent = LANG==='zh' ? '请填写 URL 和用户名' : 'URL and username required'; result.style.color = '#fda293'; return; }
+      if (!url || !user) { result.textContent = LANG==='zh' ? '请填写 URL 和用户名' : 'URL and username required'; result.style.color = 'var(--c-danger)'; return; }
       result.textContent = '…'; result.style.color = 'var(--text-3)';
       try {
         const payload = { provider: 'webdav', url, username: user };
@@ -4775,14 +4856,14 @@ async function loadSettings(){
         const r = await api('/api/admin/storage/test', { method: 'POST', body: JSON.stringify(payload) });
         if (r.ok) {
           result.textContent = `✓ ${esc(t('storageBackendConnected'))} (${r.entries_found ?? 0} entries)`;
-          result.style.color = '#6ee7b7';
+          result.style.color = 'var(--c-ok)';
         } else {
           result.textContent = `✗ ${esc(t('storageBackendConnectFail'))}: ${r.message || r.error || ''}`;
-          result.style.color = '#fda293';
+          result.style.color = 'var(--c-danger)';
         }
       } catch (e) {
         result.textContent = `✗ ${esc(t('storageBackendConnectFail'))}: ${e?.message ?? ''}`;
-        result.style.color = '#fda293';
+        result.style.color = 'var(--c-danger)';
       }
     });
 
@@ -4838,15 +4919,15 @@ async function loadSettings(){
         <input type="password" id="ts-secret" value="" placeholder="${s.cloudflare_turnstile_secret || s.turnstile_secret_configured ? esc(t('tsSecretKeep')) : esc(t('tsSecretPlaceholder'))}" style="width:100%;padding:10px 12px;border-radius:12px;font-size:13px;color:var(--text);background:var(--sf-input);border:1px solid var(--stroke-strong);outline:none;font-family:ui-monospace,'SF Mono',monospace">
         <div class="tip" style="line-height:1.6">
           ${s.cloudflare_turnstile_secret
-            ? `<span style="color:#6ee7b7">✓ ${esc(t('tsSecretOk'))} — ${esc(t('tsSecretInCloudflare'))}</span>`
+            ? `<span style="color:var(--c-ok)">✓ ${esc(t('tsSecretOk'))} — ${esc(t('tsSecretInCloudflare'))}</span>`
             : s.turnstile_secret_configured
               ? `<span style="color:var(--blue)">✓ ${esc(t('tsSecretOk'))} — ${esc(t('tsSecretInDatabase'))}</span>`
-              : `<span style="color:#fda293">⚠ ${esc(t('tsSecretMissing'))} — ${esc(t('tsSecretHint'))}</span>`}<br>
+              : `<span style="color:var(--c-danger)">⚠ ${esc(t('tsSecretMissing'))} — ${esc(t('tsSecretHint'))}</span>`}<br>
           ${s.cloudflare_turnstile_sitekey
-            ? `<span style="color:#6ee7b7">✓ Sitekey ${esc(t('tsInCloudflare'))}</span>`
+            ? `<span style="color:var(--c-ok)">✓ Sitekey ${esc(t('tsInCloudflare'))}</span>`
             : s.turnstile_sitekey_override
               ? `<span style="color:var(--blue)">✓ Sitekey ${esc(t('tsInDatabase'))}</span>`
-              : `<span style="color:#fde68a">⚠ Sitekey ${esc(t('tsMissingBoth'))}</span>`}
+              : `<span style="color:var(--c-warn)">⚠ Sitekey ${esc(t('tsMissingBoth'))}</span>`}
         </div>
       </div>
       <div class="actions" style="margin-top:18px">
@@ -4952,7 +5033,7 @@ async function loadSettings(){
       <div class="field" style="margin-top:8px">
         <div style="font-size:12px;color:var(--text-3);line-height:1.6">
           ${esc(t('oauthCallbackUrl'))}:<br>
-          <input type="text" readonly value="${esc(window.location.origin)}/oauth/callback" style="width:100%;margin-top:4px;padding:8px 12px;border-radius:10px;font-size:12px;color:var(--blue);background:rgba(0,0,0,.3);border:1px solid var(--stroke);outline:none;font-family:ui-monospace,'SF Mono',monospace" onclick="this.select()">
+          <input type="text" readonly value="${esc(window.location.origin)}/oauth/callback" style="width:100%;margin-top:4px;padding:8px 12px;border-radius:10px;font-size:12px;color:var(--blue);background:var(--sf-input);border:1px solid var(--stroke);outline:none;font-family:ui-monospace,'SF Mono',monospace" onclick="this.select()">
           <div style="margin-top:4px">${esc(t('oauthCallbackHint'))}</div>
         </div>
       </div>
@@ -5059,7 +5140,7 @@ async function loadSettings(){
         </div>
         <div style="margin:10px 0;font-size:13px">
           <div style="color:var(--text-3);margin-bottom:4px">${esc(t('twofaSetupKey'))}:</div>
-          <input readonly value="${esc(r.secret)}" style="width:100%;padding:10px 12px;border-radius:10px;font-family:ui-monospace,'SF Mono',monospace;font-size:13px;color:var(--blue);background:rgba(0,0,0,.3);border:1px solid var(--stroke)" onclick="this.select()">
+          <input readonly value="${esc(r.secret)}" style="width:100%;padding:10px 12px;border-radius:10px;font-family:ui-monospace,'SF Mono',monospace;font-size:13px;color:var(--blue);background:var(--sf-input);border:1px solid var(--stroke)" onclick="this.select()">
         </div>
         <div class="field" style="margin:12px 0">
           <input type="text" id="2fa-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="${esc(t('twofaSetupCodePh'))}" style="text-align:center;letter-spacing:.4em;font-size:18px">
@@ -5134,9 +5215,9 @@ function showRecoveryCodes(codes){
     <div style="margin:10px 0">
       <div class="banner" style="border-radius:14px;padding:12px 16px">
         <div class="ic">⚠️</div>
-        <div class="t" style="color:#ffd9a0;font-size:13px">${esc(t('twofaSetupRecoveryD'))}</div>
+        <div class="t" style="color:var(--c-warn);font-size:13px">${esc(t('twofaSetupRecoveryD'))}</div>
       </div>
-      <div style="background:rgba(0,0,0,.3);border-radius:12px;padding:16px;font-family:ui-monospace,'SF Mono',monospace;font-size:14px;color:#fde68a;line-height:1.8">
+      <div style="background:var(--code-bg);border-radius:12px;padding:16px;font-family:ui-monospace,'SF Mono',monospace;font-size:14px;color:var(--code-fg);line-height:1.8">
         ${codes.map(c => `<div>${esc(c)}</div>`).join('')}
       </div>
     </div>

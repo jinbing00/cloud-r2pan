@@ -89,6 +89,14 @@ const SCHEMA_STATEMENTS: string[] = [
     PRIMARY KEY(ip, day)
   )`,
   `CREATE INDEX IF NOT EXISTS idx_turnstile_day ON turnstile_visits(day)`,
+  `CREATE TABLE IF NOT EXISTS captcha_challenges (
+    id TEXT PRIMARY KEY,
+    code TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    used INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_captcha_expires ON captcha_challenges(expires_at)`,
   `CREATE TABLE IF NOT EXISTS banned_ips (
     ip TEXT PRIMARY KEY,
     reason TEXT,
@@ -198,7 +206,7 @@ const SCHEMA_STATEMENTS: string[] = [
 /** 所有预期的业务表 —— 自动建表 & 升级时都要检查 */
 export const EXPECTED_TABLES = [
   "files", "shares", "direct_links", "download_logs", "login_logs",
-  "turnstile_visits", "banned_ips", "settings", "traffic_stats",
+  "turnstile_visits", "captcha_challenges", "banned_ips", "settings", "traffic_stats",
   "oauth_states", "oauth_providers", "activation_plans", "activation_codes",
   "directories", "error_logs", "upload_sessions",
 ];

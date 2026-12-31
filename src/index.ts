@@ -2,7 +2,7 @@ import type { Env } from "./types";
 import { ensureSchema, writeErrorLog } from "./db";
 import { parseUA } from "./ua";
 import { handleAdminApi } from "./admin";
-import { handleDownload, handleDirectDownload, handleShareInfo, handleVerify, handlePreviewOpen, handlePreviewRaw, handlePreviewZip } from "./public";
+import { handleDownload, handleDirectDownload, handleShareInfo, handleVerify, handlePreviewOpen, handlePreviewRaw, handlePreviewZip, handleCaptchaChallenge, handleCaptchaVerify } from "./public";
 import { serveAdminPage, serveSharePage, serveMarketPage, errorPage } from "./pages";
 // 全球分布地球仪的内置地球贴图（二进制模块，见 wrangler 的 Data 规则）
 import earthDayTexture from "./assets/earth-day.jpg";
@@ -304,6 +304,18 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
         return new Response("Method Not Allowed", { status: 405 });
       }
       return handleVerify(req, env, token);
+    }
+    if (sub === "/captcha") {
+      if (req.method !== "GET") {
+        return new Response("Method Not Allowed", { status: 405 });
+      }
+      return handleCaptchaChallenge(req, env, token);
+    }
+    if (sub === "/captcha/verify") {
+      if (req.method !== "POST") {
+        return new Response("Method Not Allowed", { status: 405 });
+      }
+      return handleCaptchaVerify(req, env, token);
     }
     if (sub === "/download") {
       if (req.method !== "GET" && req.method !== "HEAD") {

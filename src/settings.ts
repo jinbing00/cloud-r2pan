@@ -45,6 +45,8 @@ export interface Settings {
   previewMonth: string;
   /** 是否开启全站在线预览功能（默认 true；关闭后分享页隐藏按钮且接口拒绝） */
   previewEnabled: boolean;
+  /** 是否开启分享页图形验证（默认 false；开启后需先完成图形验证码） */
+  captchaEnabled: boolean;
   /** 重复下载统计窗口（小时），0 = 永久 */
   countWindowHours: number;
   /** 超限后是否自动封禁 */
@@ -272,6 +274,7 @@ export const DEFAULT_SETTINGS: Settings = {
   previewUsed: 0,
   previewMonth: "",
   previewEnabled: true,
+  captchaEnabled: false,
   countWindowHours: 24,
   autoBan: true,
   banHours: 24,
@@ -400,6 +403,7 @@ export async function getSettings(env: Env): Promise<Settings> {
     previewUsed,
     previewMonth,
     previewEnabled: map.get("preview_enabled") !== "0",
+    captchaEnabled: map.get("captcha_enabled") === "1",
     countWindowHours: toInt(map.get("count_window_hours"), DEFAULT_SETTINGS.countWindowHours),
     autoBan: (map.get("auto_ban") ?? "1") === "1",
     banHours: toInt(map.get("ban_hours"), DEFAULT_SETTINGS.banHours),
