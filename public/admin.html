@@ -296,7 +296,7 @@ body {
 .traffic-pill {
   display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 14px;
   background: var(--sf); border: 1px solid var(--stroke);
-  font-size: 13px; font-variant-numeric: tabular-nums; cursor: pointer; white-space: nowrap;
+  font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; white-space: nowrap;
   transition: background .2s;
 }
 .traffic-pill:hover { background: var(--sf-strong); }
@@ -2230,7 +2230,7 @@ async function showApp(prefetchedSession){
       <div class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2L21 8.5V15.5L12 22L3 15.5V8.5L12 2Z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" fill="rgba(255,255,255,.14)"/><path d="M12 2V22M3 8.5L12 15L21 8.5M3 15.5L12 9L21 15.5" stroke="#fff" stroke-width="1.2" opacity=".65"/></svg></div>
       <div><h1>${esc(siteTitle)}</h1><div class="sub">${esc(t('topbarSub'))}</div></div>
       <div class="spacer"></div>
-      <div class="traffic-pill static" title="build commit" style="font-weight:600">commit：__COMMIT_HASH__</div>
+      <div class="traffic-pill static" title="build commit">commit: __COMMIT_HASH__</div>
       <div class="traffic-pill static">${esc(t('pillStandardStorage'))}</div>
       <div class="traffic-pill" id="traffic-pill" title="${esc(t('statTraffic'))}">
         <span id="pill-text">${esc(t('pillTrafficLabel'))}— / —</span>
