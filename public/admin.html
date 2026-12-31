@@ -2964,7 +2964,8 @@ async function loadShares(){
           return `
           <tr>
             <td class="name-cell">${ficon(s.file_name)} ${esc(s.file_name)}${s.download_name && s.download_name !== s.file_name ? `<div style="font-size:11px;color:#6ee7b7;margin-top:2px">↳ ${esc(s.download_name)}</div>` : ''}</td>
-            <td class="mono">${s.has_password?'🔒 ':''}<a href="/s/${s.id}" target="_blank" style="color:var(--blue);text-decoration:none">/s/${s.id}</a></td>
+            <td class="mono">${s.has_password?'🔒 ':''}<a href="/s/${s.id}" target="_blank" style="color:var(--blue);text-decoration:none">/s/${s.id}</a>
+              <button class="btn sm" data-csl="${location.origin}/s/${s.id}" style="padding:1px 6px;font-size:10px;margin-left:4px">📋</button></td>
             <td class="mono">${pw ? `<span id="pw-${s.id}" style="font-family:ui-monospace,'SF Mono',monospace;color:#fde68a">••••••</span>
               <button class="btn sm" data-pw="${s.id}" data-val="${esc(pw)}" style="padding:2px 8px;font-size:11px;margin-left:4px">👁</button>
               <button class="btn sm" data-cpw="${esc(pw)}" style="padding:2px 8px;font-size:11px">📋</button>` : `<span style="color:var(--text-3)">—</span>`}</td>
@@ -3013,6 +3014,10 @@ async function loadShares(){
   // 复制直链
   $$('[data-cdirect]').forEach(b => {
     b.onclick = () => copyText(b.dataset.cdirect);
+  });
+  // 复制分享链接
+  $$('[data-csl]').forEach(b => {
+    b.onclick = () => copyText(b.dataset.csl);
   });
 }
 
